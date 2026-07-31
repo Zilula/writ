@@ -1,0 +1,201 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For agents — Writ docs</title>
+<meta name="description" content="Give your agent a passport: the @passport/agent SDK, the MCP server for Claude Code (passport_present / passport_status), and the CLI. Hold a key, sign assertions, transact.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="docs.css">
+
+<header class="nav docs-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Writ</b></span><span class="kya">DOCS</span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="quickstart.html">Quickstart</a>
+      <a href="platforms.html">Platforms</a>
+      <a href="agents.html">Agents</a>
+      <a href="protocol.html">Protocol</a>
+      <a href="../index.html#demo">Demo</a>
+      <span class="badge-alpha">Alpha v0.1</span>
+    </nav>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="docs-shell">
+  <button class="side-toggle" id="sidetoggle">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    On this page
+  </button>
+  <aside class="side" id="side">
+    <div class="grp">
+      <h6>Docs</h6>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="quickstart.html">Quickstart</a></li>
+        <li><a href="platforms.html">For platforms</a></li>
+        <li><a href="agents.html" class="active">For agents</a></li>
+        <li><a href="protocol.html">Protocol spec</a></li>
+      </ul>
+    </div>
+    <div class="grp">
+      <h6>On this page</h6>
+      <ul>
+        <li><a href="#model" class="sub">Keys &amp; the model</a></li>
+        <li><a href="#sdk" class="sub">Agent SDK</a></li>
+        <li><a href="#register" class="sub">Register &amp; rotate</a></li>
+        <li><a href="#sign" class="sub">Sign &amp; present</a></li>
+        <li><a href="#mcp" class="sub">MCP server</a></li>
+        <li><a href="#tools" class="sub">MCP tools</a></li>
+        <li><a href="#cli" class="sub">CLI reference</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="index.html">Docs</a><span class="sep">/</span>For agents</div>
+    <h1>Give your agent a passport</h1>
+    <p class="subtitle">Hold a keypair, sign a short assertion on every request, and present it as an <code>X-Passport</code> header. Three ways to do it: the SDK, the MCP server for Claude Code, or the CLI.</p>
+
+    <div class="prose">
+      <h2 id="model">Keys &amp; the model <a class="h-anchor" href="#model">#</a></h2>
+      <p>An <strong>agent</strong> (<code>agt_…</code>) is an Ed25519 keypair plus self-declared runtime metadata — name, model, framework. The private key stays in the agent runtime; only the public key is registered with the passport. A <strong>principal</strong> then issues your agent a <a href="protocol.html#mandate">mandate</a> that scopes exactly what it may do.</p>
+      <div class="note">
+        <span class="nk">You never send the key</span>
+        <p>The agent signs each request locally. The platform and the passport only ever see a signature over a small, single-use payload — never your private key, and never the raw mandate.</p>
+      </div>
+
+      <h2 id="sdk">Agent SDK <a class="h-anchor" href="#sdk">#</a></h2>
+      <p>The SDK holds the keypair, signs assertions, and attaches headers.</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>npm i @passport/agent</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="code">
+        <div class="code-top"><span class="fname">agent.ts</span><span class="tag">@passport/agent</span></div>
+        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">Passport</span> } <span class="tok-kw">from</span> <span class="tok-str">"@passport/agent"</span>;
+
+<span class="tok-kw">const</span> passport = <span class="tok-kw">await</span> <span class="tok-fn">Passport</span>.<span class="tok-fn">load</span>({
+  <span class="tok-prop">agent</span>: <span class="tok-str">"agt_9f…"</span>,
+  <span class="tok-prop">keyFile</span>: <span class="tok-str">"~/.passport/treasury-bot.key"</span>, <span class="tok-com">// Ed25519 private key</span>
+  <span class="tok-prop">mandate</span>: <span class="tok-str">"mnd_tr7…"</span>,
+});
+
+<span class="tok-com">// signs the assertion &amp; calls the platform for you</span>
+<span class="tok-kw">const</span> res = <span class="tok-kw">await</span> passport.<span class="tok-fn">request</span>(<span class="tok-str">"https://northbank.sandbox/v1/account/refill"</span>, {
+  <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span>,
+  <span class="tok-prop">amount</span>: <span class="tok-num">50000</span>, <span class="tok-prop">currency</span>: <span class="tok-str">"USD"</span>,
+  <span class="tok-prop">body</span>: { <span class="tok-prop">amount</span>: <span class="tok-num">50000</span>, <span class="tok-prop">currency</span>: <span class="tok-str">"USD"</span> },
+});
+<span class="tok-com">// res.ok === true · res.passport.decision === "allow"</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="register">Register &amp; rotate <a class="h-anchor" href="#register">#</a></h2>
+      <p>Register the public key once; rotate it any time without re-issuing mandates.</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span><span class="tag">CLI</span></div>
+        <pre><code>passport agent init --name treasury-bot --runtime claude-code
+<span class="tok-com"># generates a keypair, registers the public key → agt_9f…</span>
+
+passport agent rotate --agent agt_9f…
+<span class="tok-com"># issues a new keypair; old signatures stop verifying</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Under the hood these are <code>POST /v1/agents</code> and <code>POST /v1/agents/{id}/rotate</code>.</p>
+
+      <h2 id="sign">What gets signed <a class="h-anchor" href="#sign">#</a></h2>
+      <p>Each request signs this exact payload with the agent key, as a JWS, and sends it in the <code>X-Passport</code> header. Nonce + timestamp make it single-use (see <a href="protocol.html#replay">replay rules</a>):</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">assertion payload</span><span class="tag">signed per request</span></div>
+        <pre><code>{
+  <span class="tok-prop">"mandate_id"</span>:  <span class="tok-str">"mnd_tr7…"</span>,
+  <span class="tok-prop">"action"</span>:      <span class="tok-str">"account.refill"</span>,
+  <span class="tok-prop">"amount"</span>:      <span class="tok-num">50000</span>,
+  <span class="tok-prop">"currency"</span>:    <span class="tok-str">"USD"</span>,
+  <span class="tok-prop">"platform_id"</span>: <span class="tok-str">"plt_northbank"</span>,
+  <span class="tok-prop">"nonce"</span>:       <span class="tok-str">"3f9a…"</span>,
+  <span class="tok-prop">"ts"</span>:          <span class="tok-str">"2026-07-22T18:04:11Z"</span>
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="mcp">MCP server (Claude Code) <a class="h-anchor" href="#mcp">#</a></h2>
+      <p>The agent ships an <strong>MCP server</strong> so Claude Code — or any MCP-capable runtime — can transact with a passport today, no glue code. Register it in your MCP config:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">.mcp.json</span><span class="tag">Claude Code</span></div>
+        <pre><code>{
+  <span class="tok-prop">"mcpServers"</span>: {
+    <span class="tok-prop">"passport"</span>: {
+      <span class="tok-prop">"command"</span>: <span class="tok-str">"npx"</span>,
+      <span class="tok-prop">"args"</span>: [<span class="tok-str">"@passport/agent"</span>, <span class="tok-str">"mcp"</span>],
+      <span class="tok-prop">"env"</span>: {
+        <span class="tok-prop">"PASSPORT_AGENT"</span>:  <span class="tok-str">"agt_9f…"</span>,
+        <span class="tok-prop">"PASSPORT_MANDATE"</span>: <span class="tok-str">"mnd_tr7…"</span>,
+        <span class="tok-prop">"PASSPORT_KEYFILE"</span>: <span class="tok-str">"~/.passport/treasury-bot.key"</span>
+      }
+    }
+  }
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="tools">MCP tools <a class="h-anchor" href="#tools">#</a></h2>
+      <p>The server exposes two tools the model can call directly:</p>
+      <div class="tbl-scroll">
+        <table class="fields">
+          <thead><tr><th>Tool</th><th>Args</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>passport_present</td><td><span class="type">action, amount, currency, url?</span></td><td>Signs the assertion, attaches <code>X-Passport</code>, calls the platform (or returns the header), and reports the decision + resolved chain.</td></tr>
+            <tr><td>passport_status</td><td><span class="type">—</span></td><td>Returns the agent's current mandate: scopes, caps, <code>remaining_this_period</code>, expiry, and status — so the model knows what it may do before trying.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code">
+        <div class="code-top"><span class="fname">Claude Code · tool call</span><span class="tag">passport_present</span></div>
+        <pre><code>passport_present({ <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span>, <span class="tok-prop">amount</span>: <span class="tok-num">50000</span>, <span class="tok-prop">currency</span>: <span class="tok-str">"USD"</span> })
+
+<span class="tok-com">// → {</span>
+<span class="tok-com">//     decision: "allow", reason: "ok",</span>
+<span class="tok-com">//     chain: { principal, agent, mandate: { remaining_this_period: 150000 } },</span>
+<span class="tok-com">//     verification_id: "vrf_9c1…"</span>
+<span class="tok-com">//   }</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note">
+        <span class="nk">Check before you spend</span>
+        <p>Have the model call <code>passport_status</code> first to read <code>remaining_this_period</code>, then size the transaction to fit the mandate. It turns a blind <code>per_tx_cap</code> / <code>period_cap</code> deny into a decision the agent makes on purpose.</p>
+      </div>
+
+      <h2 id="cli">CLI reference <a class="h-anchor" href="#cli">#</a></h2>
+      <div class="tbl-scroll">
+        <table class="fields">
+          <thead><tr><th>Command</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>passport agent init</td><td>Generate a keypair and register the agent public key.</td></tr>
+            <tr><td>passport agent rotate</td><td>Rotate the agent keypair.</td></tr>
+            <tr><td>passport status</td><td>Show the active mandate, caps, and remaining period budget.</td></tr>
+            <tr><td>passport present</td><td>Sign an assertion and call the platform. Flags: <code>--action --amount --currency --url</code>.</td></tr>
+            <tr><td>passport mcp</td><td>Run the MCP server over stdio for Claude Code.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <a class="prev" href="platforms.html"><span class="pk">← Back</span><span class="pt">For platforms</span></a>
+        <a class="next" href="protocol.html"><span class="pk">Next →</span><span class="pt">Protocol spec</span></a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../site.js"></script>
+<script src="docs.js"></script>

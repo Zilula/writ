@@ -1,0 +1,61 @@
+{
+  "name": "@writ/demo",
+  "version": "0.1.0",
+  "description": "Writ end-to-end demo CLI — run the full KYA acceptance flow (onboard, mandate, ALLOW/DENY caps, revocation, anonymous block) against the live sandbox with one command: npx @writ/demo.",
+  "license": "MIT",
+  "author": "Tundra Industries",
+  "type": "module",
+  "homepage": "https://agent-passport-5y8.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zilula/writ.git",
+    "directory": "release/demo"
+  },
+  "bugs": {
+    "url": "https://github.com/Zilula/writ/issues"
+  },
+  "keywords": [
+    "kya",
+    "know-your-agent",
+    "demo",
+    "cli",
+    "ai-agents",
+    "agent-economy",
+    "acceptance-test",
+    "writ",
+    "passport"
+  ],
+  "bin": {
+    "writ-demo": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "tsup"
+  },
+  "dependencies": {
+    "jose": "^5.9.6",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

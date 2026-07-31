@@ -1,0 +1,63 @@
+{
+  "name": "@writ/sdk",
+  "version": "0.1.0",
+  "description": "Writ agent SDK — Ed25519 keypair management, mandate-scoped assertion signing, and the X-Passport header for verified agent actions. Give your agents authority they can prove.",
+  "license": "MIT",
+  "author": "Tundra Industries",
+  "type": "module",
+  "homepage": "https://agent-passport-5y8.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zilula/writ.git",
+    "directory": "release/sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/Zilula/writ/issues"
+  },
+  "keywords": [
+    "kya",
+    "know-your-agent",
+    "ai-agents",
+    "agent-identity",
+    "agent-economy",
+    "mandate",
+    "ed25519",
+    "jws",
+    "writ",
+    "passport"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "tsup"
+  },
+  "dependencies": {
+    "jose": "^5.9.6",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

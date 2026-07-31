@@ -1,0 +1,111 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs — Writ</title>
+<meta name="description" content="Writ documentation: quickstart, platform integration, agent SDK & MCP server, and the protocol spec.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="docs.css">
+
+<header class="nav docs-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Writ</b></span>
+      <span class="kya">DOCS</span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="quickstart.html">Quickstart</a>
+      <a href="platforms.html">Platforms</a>
+      <a href="agents.html">Agents</a>
+      <a href="protocol.html">Protocol</a>
+      <a href="../index.html#demo">Demo</a>
+      <span class="badge-alpha">Alpha v0.1</span>
+    </nav>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="docs-shell">
+  <button class="side-toggle" id="sidetoggle">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    On this site
+  </button>
+  <aside class="side" id="side">
+    <div class="grp">
+      <h6>Start here</h6>
+      <ul>
+        <li><a href="index.html" class="active">Overview</a></li>
+        <li><a href="quickstart.html">Quickstart</a></li>
+      </ul>
+    </div>
+    <div class="grp">
+      <h6>Guides</h6>
+      <ul>
+        <li><a href="platforms.html">For platforms</a></li>
+        <li><a href="agents.html">For agents</a></li>
+      </ul>
+    </div>
+    <div class="grp">
+      <h6>Reference</h6>
+      <ul>
+        <li><a href="protocol.html">Protocol spec</a></li>
+        <li><a href="../SPEC.md" class="sub">Raw SPEC.md</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span>Docs</div>
+    <h1>Writ docs</h1>
+    <p class="subtitle">The KYA (Know Your Agent) layer. Resolve any agent action to its chain of agency — agent, mandate, principal, liability — so platforms can accept agent traffic instead of blocking it.</p>
+
+    <div class="prose">
+      <p>Two audiences, one protocol. <strong>Platform engineers</strong> add one middleware and start accepting verified agent traffic. <strong>Agent builders and principals</strong> get an agent a scoped mandate it can prove on every request. Pick your path:</p>
+    </div>
+
+    <div class="hub-grid">
+      <a class="hub-card" href="quickstart.html">
+        <span class="hk">5 minutes</span>
+        <h3>Quickstart</h3>
+        <p>Run the stack locally and drive the Northbank Sandbox demo end to end — allow, deny, revoke, block.</p>
+        <span class="arrow">Run the demo →</span>
+      </a>
+      <a class="hub-card" href="platforms.html">
+        <span class="hk">For platforms</span>
+        <h3>Integrate the middleware</h3>
+        <p><code>requireKYA()</code>, the <code>/v1/verify</code> reference, the 403 block-page, and countersigning.</p>
+        <span class="arrow">Accept agents →</span>
+      </a>
+      <a class="hub-card" href="agents.html">
+        <span class="hk">For agents</span>
+        <h3>Give your agent a passport</h3>
+        <p>The agent SDK, the MCP server for Claude Code, and the CLI — hold a key, sign assertions, transact.</p>
+        <span class="arrow">Prove your agent →</span>
+      </a>
+      <a class="hub-card" href="protocol.html">
+        <span class="hk">Reference</span>
+        <h3>Protocol spec</h3>
+        <p>The chain model, mandate schema, assertion format, replay rules, and selective disclosure.</p>
+        <span class="arrow">Read the spec →</span>
+      </a>
+    </div>
+
+    <div class="prose">
+      <div class="note amber">
+        <span class="nk">Alpha</span>
+        <p>v0.1 runs with sandbox KYC and a stub sanctions screen. Real KYC vendors, principal-held keys / W3C Verifiable Credentials, webhooks, and multi-sig mandates are documented but not yet built. See the <a href="protocol.html#scope">scope fence</a>.</p>
+      </div>
+
+      <h2>The one-paragraph version</h2>
+      <p>A <strong>principal</strong> (a KYC'd human or entity) issues a <strong>mandate</strong>: a scoped, signed, revocable grant to an <strong>agent</strong>. The agent signs a short assertion on every request and sends it as an <code>X-Passport</code> header. A <strong>platform</strong> calls <code>POST /v1/verify</code> once; the passport checks the signature, the mandate, the scope and caps, live revocation, KYC, and sanctions, then returns <strong>allow</strong> or <strong>deny</strong> with the resolved chain and a signed receipt — which either side can <strong>countersign</strong> into a near-incontestable record. We attest decisions; we never move money.</p>
+    </div>
+  </main>
+</div>
+
+<script src="../site.js"></script>
+<script src="docs.js"></script>

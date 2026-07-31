@@ -1,0 +1,222 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For platforms — Writ docs</title>
+<meta name="description" content="Integrate Writ as a platform: the requireKYA middleware, the /v1/verify API reference, the 403 KYA-required block page, countersigning, and audit export.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="docs.css">
+
+<header class="nav docs-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Writ</b></span><span class="kya">DOCS</span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="quickstart.html">Quickstart</a>
+      <a href="platforms.html">Platforms</a>
+      <a href="agents.html">Agents</a>
+      <a href="protocol.html">Protocol</a>
+      <a href="../index.html#demo">Demo</a>
+      <span class="badge-alpha">Alpha v0.1</span>
+    </nav>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="docs-shell">
+  <button class="side-toggle" id="sidetoggle">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    On this page
+  </button>
+  <aside class="side" id="side">
+    <div class="grp">
+      <h6>Docs</h6>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="quickstart.html">Quickstart</a></li>
+        <li><a href="platforms.html" class="active">For platforms</a></li>
+        <li><a href="agents.html">For agents</a></li>
+        <li><a href="protocol.html">Protocol spec</a></li>
+      </ul>
+    </div>
+    <div class="grp">
+      <h6>On this page</h6>
+      <ul>
+        <li><a href="#install" class="sub">Install &amp; keys</a></li>
+        <li><a href="#middleware" class="sub">requireKYA middleware</a></li>
+        <li><a href="#options" class="sub">Options</a></li>
+        <li><a href="#block" class="sub">The 403 block page</a></li>
+        <li><a href="#verify" class="sub">Verify API</a></li>
+        <li><a href="#checks" class="sub">The check pipeline</a></li>
+        <li><a href="#reasons" class="sub">Decision reasons</a></li>
+        <li><a href="#countersign" class="sub">Countersigning</a></li>
+        <li><a href="#audit" class="sub">Audit export</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="index.html">Docs</a><span class="sep">/</span>For platforms</div>
+    <h1>Integrate as a platform</h1>
+    <p class="subtitle">Add one middleware in front of the routes agents call. It verifies the full chain of agency in one round trip and fails closed — so you can accept agent-originated volume you'd otherwise reject as fraud.</p>
+
+    <div class="prose">
+      <h2 id="install">Install &amp; get keys <a class="h-anchor" href="#install">#</a></h2>
+      <p>Create a platform (<code>plt_…</code>) in the platform dashboard and mint an API key. The key authenticates your server-to-server calls to <code>/v1/verify</code>. Then install the middleware:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>npm i @passport/verify</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>The package ships adapters for <strong>Express</strong>, <strong>Hono</strong>, and <strong>Next.js</strong> route handlers. Set <code>PASSPORT_API_KEY</code> (and, for local dev, <code>PASSPORT_BASE_URL=http://localhost:4000</code>) in your environment.</p>
+
+      <h2 id="middleware">The <code>requireKYA</code> middleware <a class="h-anchor" href="#middleware">#</a></h2>
+      <p>Guard a route by naming the action it performs. The middleware reads the <code>X-Passport</code> header, calls verify, and either attaches the resolved chain to the request or short-circuits with a deny / 403. Roughly ten lines to integrate:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">server.ts · Hono</span><span class="tag">@passport/verify</span></div>
+        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">requireKYA</span> } <span class="tok-kw">from</span> <span class="tok-str">"@passport/verify"</span>;
+
+<span class="tok-com">// Accept agent traffic — one round trip, fails closed.</span>
+app.<span class="tok-fn">post</span>(
+  <span class="tok-str">"/v1/account/refill"</span>,
+  <span class="tok-fn">requireKYA</span>({ <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span> }),
+  <span class="tok-kw">async</span> (c) => {
+    <span class="tok-kw">const</span> { chain, verification_id } = c.<span class="tok-fn">get</span>(<span class="tok-str">"kya"</span>);
+    <span class="tok-kw">await</span> accounts.<span class="tok-fn">refill</span>(c.req.<span class="tok-fn">valid</span>(<span class="tok-str">"json"</span>));
+    <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ <span class="tok-prop">ok</span>: <span class="tok-num">true</span>, <span class="tok-prop">principal</span>: chain.principal });
+  }
+);</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note">
+        <span class="nk">Amount binding</span>
+        <p>By default the middleware reads the transaction amount from the request body (<code>amount</code>, minor units) and binds it into the verify call, so the passport enforces per-tx and period caps against the <em>real</em> amount. Override with the <code>amount</code> resolver option below.</p>
+      </div>
+
+      <h2 id="options">Options <a class="h-anchor" href="#options">#</a></h2>
+      <div class="tbl-scroll">
+        <table class="fields">
+          <thead><tr><th>Option</th><th>Type</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td>action</td><td><span class="type">string</span></td><td>Required. The scope action this route performs, e.g. <code>account.refill</code>.</td></tr>
+            <tr><td>amount</td><td><span class="type">(req) =&gt; number</span></td><td>Resolver for the amount in minor units. Defaults to <code>body.amount</code>.</td></tr>
+            <tr><td>currency</td><td><span class="type">string</span></td><td>Expected currency. Defaults to <code>body.currency</code> or <code>"USD"</code>.</td></tr>
+            <tr><td>onDeny</td><td><span class="type">(res, decision)</span></td><td>Customize the deny response. Default returns <code>403</code> with the reason and onboarding link.</td></tr>
+            <tr><td>failOpen</td><td><span class="type">boolean</span></td><td>Default <code>false</code>. The middleware fails <strong>closed</strong>; a passport outage denies rather than admits.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="block">The 403 "KYA required" block page <a class="h-anchor" href="#block">#</a></h2>
+      <p>When a request arrives with no <code>X-Passport</code> header — an anonymous agent — the middleware never runs your handler. It returns a structured 403 with an onboarding link, so rejected traffic becomes a lead instead of a dead end.</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">response</span><span class="tag amber">HTTP 403</span></div>
+        <pre><code>{
+  <span class="tok-prop">"error"</span>: <span class="tok-str">"kya_required"</span>,
+  <span class="tok-prop">"message"</span>: <span class="tok-str">"This action requires a verified agent passport."</span>,
+  <span class="tok-prop">"action"</span>: <span class="tok-str">"account.refill"</span>,
+  <span class="tok-prop">"onboarding_url"</span>: <span class="tok-str">"https://northbank.sandbox/kya/start"</span>
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Point <code>onboarding_url</code> at your co-branded onboarding flow. The funnel: <code>anonymous agent → 403 → onboard → mandate → verified buyer</code>.</p>
+
+      <h2 id="verify">Verify API <a class="h-anchor" href="#verify">#</a></h2>
+      <p>The middleware calls this for you, but here is the raw contract for custom integrations. One round trip.</p>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/verify</span></div>
+      <p><strong>Request</strong> — the raw agent assertion plus your platform context:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">request body</span></div>
+        <pre><code>{
+  <span class="tok-prop">"assertion"</span>: <span class="tok-str">"&lt;JWS signed by the agent key&gt;"</span>,
+  <span class="tok-prop">"platform_id"</span>: <span class="tok-str">"plt_northbank"</span>,
+  <span class="tok-prop">"action"</span>: <span class="tok-str">"account.refill"</span>,
+  <span class="tok-prop">"amount"</span>: <span class="tok-num">50000</span>,
+  <span class="tok-prop">"currency"</span>: <span class="tok-str">"USD"</span>
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p><strong>Response</strong> — a decision, the resolved chain (attributes only), a verification id, and a signed receipt:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">200 · allow</span><span class="tag">receipt = JWS</span></div>
+        <pre><code>{
+  <span class="tok-prop">"decision"</span>: <span class="tok-str">"allow"</span>,
+  <span class="tok-prop">"reason"</span>: <span class="tok-str">"ok"</span>,
+  <span class="tok-prop">"chain"</span>: {
+    <span class="tok-prop">"principal"</span>: { <span class="tok-prop">"type"</span>: <span class="tok-str">"individual"</span>, <span class="tok-prop">"country"</span>: <span class="tok-str">"US"</span>,
+                    <span class="tok-prop">"kyc"</span>: <span class="tok-str">"verified"</span>, <span class="tok-prop">"accredited"</span>: <span class="tok-num">true</span> },
+    <span class="tok-prop">"agent"</span>: { <span class="tok-prop">"id"</span>: <span class="tok-str">"agt_9f…"</span>, <span class="tok-prop">"name"</span>: <span class="tok-str">"treasury-bot"</span>, <span class="tok-prop">"runtime"</span>: <span class="tok-str">"claude-code"</span> },
+    <span class="tok-prop">"mandate"</span>: { <span class="tok-prop">"id"</span>: <span class="tok-str">"mnd_tr7…"</span>, <span class="tok-prop">"remaining_this_period"</span>: <span class="tok-num">150000</span> }
+  },
+  <span class="tok-prop">"verification_id"</span>: <span class="tok-str">"vrf_9c1…"</span>,
+  <span class="tok-prop">"receipt"</span>: <span class="tok-str">"&lt;JWS signed by passport&gt;"</span>
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note">
+        <span class="nk">Selective disclosure</span>
+        <p>You receive <strong>attributes</strong> — KYC level, country, an accreditation flag — never the principal's identity documents, unless the mandate grants disclosure or a lawful request compels it. Subject access, correction, and dispute flows are first-class and FCRA-shaped.</p>
+      </div>
+
+      <h2 id="checks">The check pipeline <a class="h-anchor" href="#checks">#</a></h2>
+      <p>On every verify the passport runs, in order — first failure decides:</p>
+      <ol>
+        <li><strong>Agent signature</strong> — the assertion verifies against the registered agent public key.</li>
+        <li><strong>Replay</strong> — timestamp within a ±120s window and the nonce is single-use.</li>
+        <li><strong>Mandate liveness</strong> — active, not expired, not revoked (a live check — revocation is instant).</li>
+        <li><strong>Scope</strong> — the mandate covers this action, amount, and platform.</li>
+        <li><strong>Period counters</strong> — cumulative spend this period stays under the cap (we maintain the counters).</li>
+        <li><strong>KYC status</strong> — the principal's KYC has not lapsed.</li>
+        <li><strong>Sanctions</strong> — screen passes (stub interface in the alpha).</li>
+      </ol>
+
+      <h2 id="reasons">Decision reasons <a class="h-anchor" href="#reasons">#</a></h2>
+      <div class="reasons">
+        <span class="r ok">ok</span>
+        <span class="r">mandate_revoked</span>
+        <span class="r">per_tx_cap</span>
+        <span class="r">period_cap</span>
+        <span class="r">kyc_lapsed</span>
+        <span class="r">unknown_agent</span>
+        <span class="r">replay</span>
+        <span class="r">out_of_scope</span>
+        <span class="r">expired</span>
+        <span class="r">sanctions_hit</span>
+      </div>
+      <p><code>allow</code> always carries <code>ok</code>. Any other reason accompanies a <code>deny</code>. The list is open — treat unknown reasons as a deny.</p>
+
+      <h2 id="countersign">Countersigning <a class="h-anchor" href="#countersign">#</a></h2>
+      <p>After you execute the action, countersign the verification. A record signed by <em>both</em> sides — the passport's receipt plus your platform key — is nearly incontestable. This is the evidence-layer law, on from day zero.</p>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/verifications/{id}/countersign</span></div>
+      <div class="code">
+        <div class="code-top"><span class="fname">request body</span></div>
+        <pre><code>{
+  <span class="tok-prop">"outcome"</span>: <span class="tok-str">"executed"</span>,
+  <span class="tok-prop">"platform_ref"</span>: <span class="tok-str">"txn_88f2…"</span>,
+  <span class="tok-prop">"platform_sig"</span>: <span class="tok-str">"&lt;JWS signed by your platform key&gt;"</span>
+}
+<span class="tok-com">// → { "id": "vrf_9c1…", "cosigned": true }</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="audit">Audit export <a class="h-anchor" href="#audit">#</a></h2>
+      <p>Every decision is an immutable, signed <code>vrf_…</code> record. Export the log for reconciliation, dispute handling, or compliance review:</p>
+      <div class="endpoint"><span class="verb get">GET</span><span class="path">/v1/verifications?since=&amp;platform_id=</span></div>
+      <p>The platform dashboard renders the same decision log with API-key management alongside it.</p>
+
+      <div class="pager">
+        <a class="prev" href="quickstart.html"><span class="pk">← Back</span><span class="pt">Quickstart</span></a>
+        <a class="next" href="agents.html"><span class="pk">Next →</span><span class="pt">For agents</span></a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../site.js"></script>
+<script src="docs.js"></script>

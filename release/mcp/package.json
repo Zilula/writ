@@ -1,0 +1,62 @@
+{
+  "name": "@writ/mcp",
+  "version": "0.1.0",
+  "description": "Writ MCP server — give an MCP-capable runtime (Claude Code, etc.) a verifiable agent passport. Tools to check status and present signed X-Passport assertions for real economic actions.",
+  "license": "MIT",
+  "author": "Tundra Industries",
+  "type": "module",
+  "homepage": "https://agent-passport-5y8.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zilula/writ.git",
+    "directory": "release/mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/Zilula/writ/issues"
+  },
+  "keywords": [
+    "kya",
+    "know-your-agent",
+    "mcp",
+    "model-context-protocol",
+    "claude-code",
+    "ai-agents",
+    "agent-economy",
+    "writ",
+    "passport"
+  ],
+  "bin": {
+    "writ-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "tsup"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "jose": "^5.9.6",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,215 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writ — Launch · reproduce it yourself</title>
+<meta name="description" content="Writ is live. Poke the KYA gate with one curl, run the 11/11 acceptance loop against production, and read every command that actually works — no install required to start.">
+<link rel="stylesheet" href="style.css">
+<style>
+  .launch-hero { padding: 56px 0 20px; }
+  .figure { margin: 34px 0 8px; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, rgba(23,42,50,0.5), rgba(14,22,26,0.6)); box-shadow: var(--shadow); }
+  .figure img { display: block; width: 100%; height: auto; }
+  .figcap { font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 12px 18px; border-top: 1px solid var(--hair); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .figcap b { color: var(--accent); font-weight: 600; }
+  .steps-num { display: grid; gap: 18px; counter-reset: s; }
+  .lstep { border: 1px solid var(--border); border-radius: var(--radius); background: linear-gradient(180deg, var(--panel), var(--bg-3)); padding: 22px 22px 8px; }
+  .lstep .shead { display: flex; align-items: baseline; gap: 12px; margin-bottom: 6px; }
+  .lstep .sn { font-family: var(--mono); font-weight: 700; font-size: 12px; color: #06170f; background: var(--accent); border-radius: 6px; padding: 3px 9px; }
+  .lstep h3 { font-size: 17px; }
+  .lstep .sdesc { color: var(--ink-2); font-size: 14.5px; margin: 2px 0 14px; }
+  .lstep .tagline { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+  .whatnot { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+  .whatnot .n { border: 1px solid var(--amber-line); background: var(--amber-ghost); border-radius: var(--radius-sm); padding: 16px 18px; }
+  .whatnot .n h4 { font-size: 14.5px; color: var(--amber-2); margin-bottom: 4px; }
+  .whatnot .n p { color: var(--ink-2); font-size: 13.5px; }
+  .livegrid { display: grid; grid-template-columns: repeat(2,1fr); gap: 12px; margin-top: 6px; }
+  .livegrid a { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--panel); padding: 14px 16px; display: block; }
+  .livegrid a:hover { border-color: var(--accent-line); background: var(--accent-ghost); }
+  .livegrid .lk { font-family: var(--mono); font-size: 11px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.08em; }
+  .livegrid .lv { color: var(--ink); font-size: 14px; margin-top: 4px; }
+  .livegrid .lu { font-family: var(--mono); font-size: 11.5px; color: var(--muted); word-break: break-all; }
+  @media (max-width: 720px) { .whatnot, .livegrid { grid-template-columns: 1fr; } }
+</style>
+
+<!-- ============================= NAV ============================= -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="index.html#top" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 19.2h10" stroke="#34cf9a" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      </svg>
+      <span><b>Writ</b></span>
+      <span class="kya">KYA</span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="index.html#problem">Problem</a>
+      <a href="index.html#how">How it works</a>
+      <a href="index.html#demo">Demo</a>
+      <a href="launch.html">Launch</a>
+      <a href="docs/">Docs</a>
+      <a class="btn btn-primary btn-sm" href="#reproduce">Reproduce it</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="#reproduce">Reproduce it</a>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ============================= HERO ============================= -->
+<section class="hero launch-hero">
+  <div class="wrap">
+    <span class="eyebrow hero-eyebrow">Launch · live sandbox</span>
+    <h1>See it work. <span class="g">Then break it.</span></h1>
+    <p class="hero-sub">
+      Writ is live in production. Below is the exact acceptance run, and the <b>real commands to reproduce it</b> —
+      starting with one <span class="mono">curl</span> that needs nothing installed. Every command here was executed
+      against the deployed services before it was written down.
+    </p>
+
+    <figure class="figure">
+      <img src="assets/launch/demo-terminal.png" alt="Writ acceptance test run against production: principal onboards, mandate issued, $500 refill ALLOW with resolved chain and signed receipt, replay blocked, $2,000 DENY per_tx_cap, weekly cap DENY, mandate revoked DENY, anonymous 403 KYA required — 11 of 11 checks passed.">
+      <figcaption class="figcap">
+        <span><b>npm run demo</b> against passport-production &amp; northbank-production</span>
+        <span>onboard → mandate → allow → replay-block → cap-deny → revoke → 403 · <b>11/11</b></span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================= REPRODUCE ============================= -->
+<section class="section divider" id="reproduce">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Reproduce it yourself</span>
+      <h2>Three steps. The first needs nothing installed.</h2>
+      <p>The signed allow/deny path needs the agent SDK to sign Ed25519 assertions, so steps 2–3 use the repo. Step 1 works from any terminal, right now.</p>
+    </div>
+
+    <div class="steps-num">
+
+      <!-- STEP 1 -->
+      <div class="lstep">
+        <div class="shead"><span class="sn">01</span><h3>Poke the gate — zero install</h3></div>
+        <p class="sdesc">The demo brokerage gates its refill endpoint on Writ. No passport on the request → the middleware fails closed and returns a structured <span class="mono">403</span> with an onboarding link. This is the block that turns rejected traffic into a lead.</p>
+        <div class="code">
+          <div class="code-top"><span class="fname">terminal</span><span class="tag">no install</span></div>
+          <pre><code>curl -i -X POST https://northbank-production.up.railway.app/api/refill \
+  -d <span class="tok-str">'{"amount_minor":50000}'</span>
+
+<span class="tok-com"># → HTTP/2 403</span>
+<span class="tok-com"># {"error":"KYA required","reason":"missing_passport",</span>
+<span class="tok-com">#  "onboarding_url":"https://passport-production-f136.up.railway.app/onboarding"}</span></code></pre>
+          <button class="copy-btn" data-copy>Copy</button>
+        </div>
+        <p class="tagline">Also live &amp; GET-able: <span class="mono">/v1/health</span> · <span class="mono">/v1/issuer/jwks</span> (verify receipts against this key) · <span class="mono">/api/account</span></p>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="lstep">
+        <div class="shead"><span class="sn">02</span><h3>Run the full loop against production</h3></div>
+        <p class="sdesc">One command runs the entire storyline headlessly against the deployed services — it's the acceptance test, and it exits non-zero if anything fails.</p>
+        <div class="code">
+          <div class="code-top"><span class="fname">terminal</span><span class="tag">against prod</span></div>
+          <pre><code>git clone https://github.com/Zilula/writ <span class="tok-com"># repo publishing — see note</span>
+cd writ &amp;&amp; npm install
+
+PASSPORT_URL=https://passport-production-f136.up.railway.app \
+NORTHBANK_URL=https://northbank-production.up.railway.app \
+npm run demo
+<span class="tok-com"># → Result: 11 passed of 11</span></code></pre>
+          <button class="copy-btn" data-copy>Copy</button>
+        </div>
+        <p class="tagline">Self-contained: it creates its own principal, agent and mandate each run.</p>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="lstep">
+        <div class="shead"><span class="sn">03</span><h3>Drive it by hand, locally</h3></div>
+        <p class="sdesc">Boot both services and step through the chain — onboard a principal, issue a $2,500/week mandate, present signed refills, watch allow → cap-deny → revoke. Full walkthrough in the quickstart.</p>
+        <div class="code">
+          <div class="code-top"><span class="fname">terminal</span><span class="tag">local</span></div>
+          <pre><code>npm run dev                         <span class="tok-com"># passport :3000 + Northbank :3100</span>
+export PASSPORT_AGENT_HOME=<span class="tok-str">"$PWD/.passport-agent"</span>
+npm run seed                        <span class="tok-com"># principal + agent + mandate</span>
+npm run cli -w @passport/agent -- refill --amount 500    <span class="tok-com"># ALLOW</span>
+npm run cli -w @passport/agent -- refill --amount 2000   <span class="tok-com"># DENY per_tx_cap</span></code></pre>
+          <button class="copy-btn" data-copy>Copy</button>
+        </div>
+        <p class="tagline"><a href="docs/quickstart.html">Full quickstart →</a> · then load the decision log at <span class="mono">/platform</span> with key <span class="mono">plt_sk_northbank_dev</span>.</p>
+      </div>
+
+    </div>
+
+    <p class="lede" style="margin-top:22px; max-width:74ch; font-size:13.5px; color:var(--muted)">
+      Note: the public repository at <span class="mono">github.com/Zilula/writ</span> is being published; if the clone
+      isn't live yet, step 1 still works with nothing installed. The one-command <span class="mono">npx</span> demo returns
+      once the <span class="mono">@writ</span> package is on npm.
+    </p>
+  </div>
+</section>
+
+<!-- ============================= WHAT'S LIVE ============================= -->
+<section class="section divider">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">What's live</span>
+      <h2>Four surfaces you can hit right now.</h2>
+    </div>
+    <div class="livegrid">
+      <a href="https://northbank-production.up.railway.app"><span class="lk">Demo brokerage</span><div class="lv">Northbank Sandbox — <span class="mono">/api/refill</span> gated by <span class="mono">requireKYA</span></div><div class="lu">northbank-production.up.railway.app</div></a>
+      <a href="https://passport-production-f136.up.railway.app/v1/health"><span class="lk">Passport · verify API</span><div class="lv">Health, issuer JWKS, verify + countersign</div><div class="lu">passport-production-f136.up.railway.app</div></a>
+      <a href="https://passport-production-f136.up.railway.app/platform"><span class="lk">Decision log</span><div class="lv">Immutable, co-signed records + audit export</div><div class="lu">…/platform · key plt_sk_northbank_dev</div></a>
+      <a href="https://passport-production-f136.up.railway.app/onboarding"><span class="lk">Onboarding</span><div class="lv">The 403 block-page → get a passport</div><div class="lu">…/onboarding</div></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= WHAT IT IS NOT ============================= -->
+<section class="section divider">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow amber">Records, not rails</span>
+      <h2>What Writ is not.</h2>
+      <p>The category has a hard boundary, and it's the point. Writ attests who is behind an action — it never touches the value.</p>
+    </div>
+    <div class="whatnot">
+      <div class="n"><h4>Not a payment rail</h4><p>It doesn't move money. It sits alongside x402 / AP2 / agentic checkout — the identity layer any rail can call.</p></div>
+      <div class="n"><h4>Not custody</h4><p>No wallet, no funds held or routed. No money transmission. KYC runs through licensed vendors behind a pluggable interface.</p></div>
+      <div class="n"><h4>Not a token</h4><p>Nothing to buy, mint, or hold. Writ sells decisions and audit-grade records — the evidence, not the value.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= CTA ============================= -->
+<section class="section">
+  <div class="wrap">
+    <div class="cta-final">
+      <span class="eyebrow" style="justify-content:center">Design partners</span>
+      <h2>Break the model, or run it on your platform.</h2>
+      <p>Two weeks old, solo-built, pre-revenue — and looking for a few design partners: usage-billed platforms whose customers' agents already try to spend and get treated as fraud. Poke the sandbox, read the source, and tell me where it breaks first.</p>
+      <div class="row">
+        <!-- OPERATOR: no public contact email exists on the site. Add a mailto CTA here once an address (e.g. hello@writhq.com) is decided — do not invent one. -->
+        <a class="btn btn-primary" href="https://github.com/Zilula/writ">
+          Read the source
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M4 3l6 4.5L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="docs/quickstart.html">Run the quickstart</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FOOTER ============================= -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 Writ</span>
+      <span class="mono">records, not rails · no custody · no money transmission</span>
+      <span class="badge-alpha">Alpha · v0.1</span>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>

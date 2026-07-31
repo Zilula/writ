@@ -1,0 +1,32 @@
+{
+  "name": "agent-passport",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Onbehalf — KYA (Know Your Agent) for the agent economy. Let verified agents transact.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n passport,northbank -c blue,green \"npm:dev:passport\" \"npm:dev:northbank\"",
+    "dev:passport": "npm run dev --workspace @passport/app",
+    "dev:northbank": "npm run dev --workspace @passport/northbank",
+    "seed": "tsx scripts/seed.ts",
+    "demo": "tsx scripts/demo.ts",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "concurrently": "^9.1.2",
+    "tsup": "^8.5.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.8"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

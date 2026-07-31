@@ -1,0 +1,60 @@
+{
+  "name": "@writ/verify",
+  "version": "0.1.0",
+  "description": "Writ platform middleware — requireKYA() for Hono / Express / Next, plus a Verify API client. ~10 lines to gate an endpoint on a verified agent passport. Fails closed.",
+  "license": "MIT",
+  "author": "Tundra Industries",
+  "type": "module",
+  "homepage": "https://agent-passport-5y8.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Zilula/writ.git",
+    "directory": "release/verify"
+  },
+  "bugs": {
+    "url": "https://github.com/Zilula/writ/issues"
+  },
+  "keywords": [
+    "kya",
+    "know-your-agent",
+    "middleware",
+    "hono",
+    "express",
+    "nextjs",
+    "ai-agents",
+    "agent-economy",
+    "writ",
+    "passport"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "prepublishOnly": "tsup"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@passport/agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Agent SDK: keypair management, assertion signing, header attachment. Ships an MCP server and a CLI.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "passport-agent": "./src/cli.ts",
+    "passport-mcp": "./src/mcp.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "mcp": "tsx src/mcp.ts",
+    "cli": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "@passport/core": "*",
+    "commander": "^13.0.0",
+    "zod": "^3.24.1"
+  }
+}

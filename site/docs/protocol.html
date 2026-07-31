@@ -1,0 +1,205 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocol spec — Writ docs</title>
+<meta name="description" content="The Writ protocol: actors and objects, the chain of agency, mandate schema, assertion format, verification flow, replay rules, selective disclosure, and the MVP scope fence.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="docs.css">
+
+<header class="nav docs-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Writ</b></span><span class="kya">DOCS</span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="quickstart.html">Quickstart</a>
+      <a href="platforms.html">Platforms</a>
+      <a href="agents.html">Agents</a>
+      <a href="protocol.html">Protocol</a>
+      <a href="../index.html#demo">Demo</a>
+      <span class="badge-alpha">Alpha v0.1</span>
+    </nav>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="docs-shell">
+  <button class="side-toggle" id="sidetoggle">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    On this page
+  </button>
+  <aside class="side" id="side">
+    <div class="grp">
+      <h6>Docs</h6>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="quickstart.html">Quickstart</a></li>
+        <li><a href="platforms.html">For platforms</a></li>
+        <li><a href="agents.html">For agents</a></li>
+        <li><a href="protocol.html" class="active">Protocol spec</a></li>
+      </ul>
+    </div>
+    <div class="grp">
+      <h6>On this page</h6>
+      <ul>
+        <li><a href="#chain" class="sub">Chain of agency</a></li>
+        <li><a href="#objects" class="sub">Actors &amp; objects</a></li>
+        <li><a href="#mandate" class="sub">Mandate schema</a></li>
+        <li><a href="#assertion" class="sub">Assertion format</a></li>
+        <li><a href="#flow" class="sub">Verification flow</a></li>
+        <li><a href="#replay" class="sub">Replay rules</a></li>
+        <li><a href="#disclosure" class="sub">Selective disclosure</a></li>
+        <li><a href="#cosign" class="sub">Co-signing</a></li>
+        <li><a href="#api" class="sub">API surface</a></li>
+        <li><a href="#scope" class="sub">Scope fence</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="index.html">Docs</a><span class="sep">/</span>Protocol</div>
+    <h1>Protocol spec</h1>
+    <p class="subtitle">A faithful rendering of Writ v0.1 — the chain model, mandate schema, assertion format, verification flow, replay rules, and selective disclosure. The source of record is <a href="../SPEC.md">SPEC.md</a>.</p>
+
+    <div class="prose">
+      <h2 id="chain">The chain of agency <a class="h-anchor" href="#chain">#</a></h2>
+      <p>KYC verifies a <strong>point</strong>. The passport verifies the <strong>chain</strong>: it resolves any agent action back to an accountable human.</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">chain</span></div>
+        <pre><code>action ← agent      <span class="tok-com"># keypair, runtime metadata</span>
+       ← mandate    <span class="tok-com"># scope, limits, expiry, revocable</span>
+       ← principal  <span class="tok-com"># KYC'd human or entity</span>
+       ← liability</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>We are the neutral attestation layer — <strong>records, not rails</strong>. We never custody or move funds. Platforms integrate one middleware ("require KYA"); principals onboard once and issue scoped mandates to their agents; agents present signed assertions with every call.</p>
+
+      <h2 id="objects">Actors &amp; objects <a class="h-anchor" href="#objects">#</a></h2>
+      <div class="tbl-scroll">
+        <table class="fields">
+          <thead><tr><th>Object</th><th>ID</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td>Principal</td><td><span class="type">prn_</span></td><td>A KYC'd human or entity that bears liability. KYC via a pluggable vendor interface (MVP: a sandbox stub shaped like Persona / Stripe Identity).</td></tr>
+            <tr><td>Agent</td><td><span class="type">agt_</span></td><td>A registered agent identity: an Ed25519 keypair plus self-declared runtime metadata (name, model, framework). The key is held by the runtime; the public key is registered.</td></tr>
+            <tr><td>Mandate</td><td><span class="type">mnd_</span></td><td>A signed, scoped, revocable grant from principal to agent. The heart of the system.</td></tr>
+            <tr><td>Platform</td><td><span class="type">plt_</span></td><td>An integrator (brokerage, exchange, SaaS) with an API key, calling the Verify API.</td></tr>
+            <tr><td>Verification</td><td><span class="type">vrf_</span></td><td>An immutable, signed audit record of one allow/deny decision — co-signable by the platform from day one.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="mandate">Mandate schema <a class="h-anchor" href="#mandate">#</a></h2>
+      <p>A mandate is the narrowest possible authority. Amounts are in <strong>minor units</strong>.</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">mandate.json</span></div>
+        <pre><code>{
+  <span class="tok-prop">"id"</span>: <span class="tok-str">"mnd_…"</span>,
+  <span class="tok-prop">"principal"</span>: <span class="tok-str">"prn_…"</span>,
+  <span class="tok-prop">"agent"</span>: <span class="tok-str">"agt_…"</span>,
+  <span class="tok-prop">"scopes"</span>: [{
+    <span class="tok-prop">"action"</span>: <span class="tok-str">"account.refill"</span>,
+    <span class="tok-prop">"max_amount_per_tx"</span>: <span class="tok-num">100000</span>,
+    <span class="tok-prop">"max_amount_per_period"</span>: <span class="tok-num">250000</span>,
+    <span class="tok-prop">"period"</span>: <span class="tok-str">"week"</span>,
+    <span class="tok-prop">"currency"</span>: <span class="tok-str">"USD"</span>,
+    <span class="tok-prop">"platforms"</span>: [<span class="tok-str">"plt_…"</span>],
+    <span class="tok-prop">"purpose"</span>: <span class="tok-str">"trading-capital"</span>
+  }],
+  <span class="tok-prop">"not_before"</span>: <span class="tok-str">"…"</span>, <span class="tok-prop">"expires_at"</span>: <span class="tok-str">"…"</span>,
+  <span class="tok-prop">"status"</span>: <span class="tok-str">"active | revoked"</span>,
+  <span class="tok-prop">"issued_at"</span>: <span class="tok-str">"…"</span>,
+  <span class="tok-prop">"issuer_sig"</span>: <span class="tok-str">"&lt;JWS by passport issuance key&gt;"</span>
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note amber">
+        <span class="nk">Issuance model</span>
+        <p>MVP issuance is <strong>custodial</strong>: the passport signs mandates after the principal authorizes in the dashboard — the CA model. The documented upgrade path is <strong>principal-held keys / W3C Verifiable Credentials</strong> with identical semantics, so a standards migration is a serializer change, not a rewrite.</p>
+      </div>
+
+      <h2 id="assertion">Assertion format <a class="h-anchor" href="#assertion">#</a></h2>
+      <p>On every call the agent sends header <code>X-Passport: &lt;JWS&gt;</code>, where the JWS is signed by the <strong>agent key</strong> over:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">assertion payload</span></div>
+        <pre><code>{ <span class="tok-prop">"mandate_id"</span>, <span class="tok-prop">"action"</span>, <span class="tok-prop">"amount"</span>, <span class="tok-prop">"currency"</span>,
+  <span class="tok-prop">"platform_id"</span>, <span class="tok-prop">"nonce"</span>, <span class="tok-prop">"ts"</span> }</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="flow">Verification flow <a class="h-anchor" href="#flow">#</a></h2>
+      <ol>
+        <li><strong>Agent → Platform.</strong> A normal API call plus the <code>X-Passport</code> header.</li>
+        <li><strong>Platform → Passport.</strong> <code>POST /v1/verify</code> with the raw assertion and platform context. One round trip.</li>
+        <li><strong>Passport checks,</strong> in order: agent signature → mandate active / not expired / not revoked (a live check — revocation is instant) → scope covers action + amount + platform → cumulative period counters (we maintain them) → principal KYC status → sanctions screen (stub interface in MVP).</li>
+        <li><strong>Response</strong> — decision, reason, resolved chain, verification id, and a signed receipt:</li>
+      </ol>
+      <div class="code">
+        <div class="code-top"><span class="fname">verify response</span></div>
+        <pre><code>{
+  <span class="tok-prop">"decision"</span>: <span class="tok-str">"allow | deny"</span>,
+  <span class="tok-prop">"reason"</span>: <span class="tok-str">"ok | mandate_revoked | per_tx_cap | period_cap |
+             kyc_lapsed | unknown_agent | replay | …"</span>,
+  <span class="tok-prop">"chain"</span>: {
+    <span class="tok-prop">"principal"</span>: { <span class="tok-prop">"type"</span>: <span class="tok-str">"individual"</span>, <span class="tok-prop">"country"</span>: <span class="tok-str">"US"</span>,
+                    <span class="tok-prop">"kyc"</span>: <span class="tok-str">"verified"</span>, <span class="tok-prop">"accredited"</span>: <span class="tok-num">true</span> },
+    <span class="tok-prop">"agent"</span>: { <span class="tok-prop">"id"</span>: <span class="tok-str">"agt_…"</span>, <span class="tok-prop">"name"</span>: <span class="tok-str">"treasury-bot"</span>, <span class="tok-prop">"runtime"</span>: <span class="tok-str">"claude-code"</span> },
+    <span class="tok-prop">"mandate"</span>: { <span class="tok-prop">"id"</span>: <span class="tok-str">"mnd_…"</span>, <span class="tok-prop">"remaining_this_period"</span>: <span class="tok-num">150000</span> }
+  },
+  <span class="tok-prop">"verification_id"</span>: <span class="tok-str">"vrf_…"</span>,
+  <span class="tok-prop">"receipt"</span>: <span class="tok-str">"&lt;JWS signed by passport&gt;"</span>
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="replay">Replay rules <a class="h-anchor" href="#replay">#</a></h2>
+      <p>The <code>nonce</code> and <code>ts</code> fields make each assertion single-use:</p>
+      <ul>
+        <li><strong>Timestamp window:</strong> <code>ts</code> must be within <strong>±120 seconds</strong> of the passport's clock.</li>
+        <li><strong>Nonce:</strong> single-use. A replayed nonce inside the window is rejected with reason <code>replay</code>.</li>
+      </ul>
+
+      <h2 id="disclosure">Selective disclosure <a class="h-anchor" href="#disclosure">#</a></h2>
+      <p>The platform sees <strong>attributes</strong> — KYC level, country, accreditation flag — never the principal's identity documents, unless the mandate explicitly grants disclosure or a lawful request compels it. Subject access, correction, and dispute flows are first-class: <strong>FCRA-shaped by design</strong>, so regulation becomes a moat rather than a tax.</p>
+
+      <h2 id="cosign">Co-signing <a class="h-anchor" href="#cosign">#</a></h2>
+      <p>After executing the action the platform may <code>POST /v1/verifications/{id}/countersign</code>. A record signed by <strong>both</strong> sides is nearly incontestable — the Evidence-Layer L2 law, implemented from day zero. See <a href="platforms.html#countersign">countersigning</a>.</p>
+
+      <h2 id="api">API surface (MVP) <a class="h-anchor" href="#api">#</a></h2>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/principals</span></div>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/agents</span> &nbsp;·&nbsp; <span class="verb post">POST</span><span class="path">/v1/agents/{id}/rotate</span></div>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/mandates</span> &nbsp;·&nbsp; <span class="verb post">POST</span><span class="path">/v1/mandates/{id}/revoke</span></div>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/verify</span></div>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/verifications/{id}/countersign</span></div>
+      <div class="endpoint"><span class="verb get">GET</span><span class="path">/v1/verifications</span> &nbsp;·&nbsp; audit export</div>
+      <p><strong>Dashboards.</strong> Platform: API keys and the decision log. Principal: agents, mandates, one-click revoke, and activity.</p>
+
+      <h3>SDKs</h3>
+      <ul>
+        <li><strong>Platform middleware</strong> (<code>@passport/verify</code>) — Express / Hono / Next middleware, <code>requireKYA({ action })</code>, ~10 lines, fails closed.</li>
+        <li><strong>Agent SDK</strong> (<code>@passport/agent</code>) — holds the keypair, signs assertions, attaches headers. Plus an <strong>MCP server</strong> exposing <code>passport_present</code> / <code>passport_status</code> so Claude Code and any MCP-capable runtime can transact with a passport today.</li>
+      </ul>
+
+      <h2 id="scope">MVP scope fence <a class="h-anchor" href="#scope">#</a></h2>
+      <p><strong>In:</strong> the full chain model with sandbox KYC and a stub sanctions screen; SQLite via Drizzle; single-region deploy (Railway); the demo brokerage; the MCP server; the CLI; and audit export.</p>
+      <div class="note amber">
+        <span class="nk">Out — documented, not built</span>
+        <p>Real KYC vendors · principal-held keys / W3C Verifiable Credentials · webhooks · multi-sig mandates · per-jurisdiction rulepacks · agent reputation scores. That's the L3–L5 climb.</p>
+      </div>
+      <p>Interop is rails-neutral by the law of the category: we interoperate with <strong>x402 / AP2 / ACP</strong>-style agentic-payment flows rather than compete — AP2's mandates and ours should map 1:1. The token format tracks W3C VC / JWS.</p>
+
+      <div class="pager">
+        <a class="prev" href="agents.html"><span class="pk">← Back</span><span class="pt">For agents</span></a>
+        <a class="next" href="../index.html#demo"><span class="pk">Next →</span><span class="pt">Run the demo</span></a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../site.js"></script>
+<script src="docs.js"></script>

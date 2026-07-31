@@ -1,0 +1,238 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quickstart — Writ docs</title>
+<meta name="description" content="Poke the live Writ sandbox with one curl, then run the full chain of agency — onboard a principal, issue a mandate, present signed assertions, watch allow / deny / revoke / 403 — against production or locally.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="docs.css">
+
+<header class="nav docs-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Writ</b></span><span class="kya">DOCS</span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="quickstart.html">Quickstart</a>
+      <a href="platforms.html">Platforms</a>
+      <a href="agents.html">Agents</a>
+      <a href="protocol.html">Protocol</a>
+      <a href="../index.html#demo">Demo</a>
+      <span class="badge-alpha">Alpha v0.1</span>
+    </nav>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="docs-shell">
+  <button class="side-toggle" id="sidetoggle">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    On this page
+  </button>
+  <aside class="side" id="side">
+    <div class="grp">
+      <h6>Docs</h6>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="quickstart.html" class="active">Quickstart</a></li>
+        <li><a href="platforms.html">For platforms</a></li>
+        <li><a href="agents.html">For agents</a></li>
+        <li><a href="protocol.html">Protocol spec</a></li>
+      </ul>
+    </div>
+    <div class="grp">
+      <h6>On this page</h6>
+      <ul>
+        <li><a href="#poke" class="sub">Poke the live sandbox</a></li>
+        <li><a href="#loop" class="sub">Run the full loop on prod</a></li>
+        <li><a href="#local" class="sub">Drive it by hand (local)</a></li>
+        <li><a href="#chain" class="sub">Onboard → mandate → present</a></li>
+        <li><a href="#revoke" class="sub">Revoke &amp; block</a></li>
+        <li><a href="#mcp" class="sub">From Claude Code (MCP)</a></li>
+        <li><a href="#teardown" class="sub">Teardown</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="index.html">Docs</a><span class="sep">/</span>Quickstart</div>
+    <h1>Quickstart</h1>
+    <p class="subtitle">Two live services are already deployed. Hit them with one <code>curl</code>, then run the whole chain of agency — allow, cap-deny, live revocation, 403 block — against production or on your own machine.</p>
+
+    <div class="prose">
+      <div class="note">
+        <span class="nk">The live sandbox</span>
+        <p>Nothing to install for the first step. Two services are up right now: the <strong>passport</strong> (verify + mandates) at <code>passport-production-f136.up.railway.app</code>, and the <strong>Northbank Sandbox</strong> brokerage (its <code>/api/refill</code> guarded by the real <code>requireKYA</code> middleware) at <code>northbank-production.up.railway.app</code>. KYC is a sandbox stub with the same interface shape as Persona / Stripe Identity; the sanctions screen is a stub. No real identity data, no real money.</p>
+      </div>
+
+      <h2 id="poke">Poke the live sandbox <a class="h-anchor" href="#poke">#</a></h2>
+      <p>Send an anonymous refill. There is no passport on the request, so the middleware fails closed and hands back a structured <code>403</code> with an onboarding link — the block that turns rejected traffic into a lead:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span><span class="tag">no install</span></div>
+        <pre><code>curl -i -X POST https://northbank-production.up.railway.app/api/refill \
+  -d <span class="tok-str">'{"amount_minor":50000}'</span>
+
+<span class="tok-com"># → HTTP/2 403</span>
+<span class="tok-com"># {"error":"KYA required","message":"This action requires a verified agent passport.",</span>
+<span class="tok-com">#  "reason":"missing_passport",</span>
+<span class="tok-com">#  "onboarding_url":"https://passport-production-f136.up.railway.app/onboarding"}</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Three more read-only endpoints prove the rest of the surface is live:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span><span class="tag">GET · public</span></div>
+        <pre><code><span class="tok-com"># the passport is healthy</span>
+curl -s https://passport-production-f136.up.railway.app/v1/health
+<span class="tok-com"># → {"ok":true,"service":"agent-passport","ts":"…"}</span>
+
+<span class="tok-com"># the issuer's Ed25519 public key — verify any receipt against this</span>
+curl -s https://passport-production-f136.up.railway.app/v1/issuer/jwks
+<span class="tok-com"># → {"keys":[{"crv":"Ed25519","x":"…","kty":"OKP","use":"sig","alg":"EdDSA"}]}</span>
+
+<span class="tok-com"># the demo brokerage balance</span>
+curl -s https://northbank-production.up.railway.app/api/account
+<span class="tok-com"># → {"balance_minor":500000,"balance":"$5,000.00","currency":"USD"}</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="loop">Run the full loop against production <a class="h-anchor" href="#loop">#</a></h2>
+      <p>The signed <em>ALLOW / DENY</em> path needs the agent SDK to sign Ed25519 assertions, so this step uses the repo. One command runs the entire SPEC §6 storyline headlessly against the deployed services and prints a colored transcript — it is the acceptance test, and it exits non-zero if any expectation fails:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span><span class="tag">against prod</span></div>
+        <pre><code>git clone &lt;REPO_URL&gt;      <span class="tok-com"># see note — public repo pending</span>
+cd writ
+npm install
+
+PASSPORT_URL=https://passport-production-f136.up.railway.app \
+NORTHBANK_URL=https://northbank-production.up.railway.app \
+npm run demo             <span class="tok-com"># onboard → mandate → allow → replay-block → cap-deny → revoke → 403</span>
+<span class="tok-com"># → Result: 11 passed of 11</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note amber">
+        <span class="nk">Public repo pending</span>
+        <p>The source is not yet published to a public host, so <code>git clone</code> above is a placeholder until the operator ships the repo. Everything under <a href="#poke">Poke the live sandbox</a> works today with nothing installed.</p>
+      </div>
+
+      <h2 id="local">Drive it by hand, locally <a class="h-anchor" href="#local">#</a></h2>
+      <p>Run both services on your machine and step through the chain yourself. Boot the stack:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal · window 1</span><span class="tag">run once</span></div>
+        <pre><code>npm install
+npm run dev
+<span class="tok-com"># → passport   http://localhost:3000   (verify API + dashboards)</span>
+<span class="tok-com"># → northbank  http://localhost:3100   (guarded by requireKYA)</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>In a second terminal, pin the agent's keystore to one location so every CLI call shares the same identity, then create the local keypair:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal · window 2</span><span class="tag">agent CLI</span></div>
+        <pre><code><span class="tok-com"># the agent keystore resolves against the current dir — pin it to the repo root</span>
+export PASSPORT_AGENT_HOME=<span class="tok-str">"$PWD/.passport-agent"</span>
+
+npm run cli -w @passport/agent -- init
+<span class="tok-com"># agent id     : (not registered yet)</span>
+<span class="tok-com"># public jwk   : {"crv":"Ed25519","x":"…","kty":"OKP"}</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note amber">
+        <span class="nk">Why PASSPORT_AGENT_HOME</span>
+        <p><code>npm run cli -w @passport/agent</code> executes from <code>packages/agent</code>, so without this the CLI would read a different <code>.passport-agent/</code> than <code>seed</code> writes and report "agent not registered". Exporting an absolute path keeps <code>init</code>, <code>register</code>, <code>use</code> and <code>refill</code> on the same identity.</p>
+      </div>
+
+      <h2 id="chain">Onboard a principal, issue a mandate, present <a class="h-anchor" href="#chain">#</a></h2>
+      <p>You can do the human parts in the dashboard at <code>http://localhost:3000/principal</code>, or by API. By API:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal · window 2</span><span class="tag">onboard + issue</span></div>
+        <pre><code><span class="tok-com"># 1 · onboard a KYC'd principal (sandbox outcome = verified) → prn_ + secret</span>
+curl -s -X POST http://localhost:3000/v1/principals \
+  -H <span class="tok-str">"content-type: application/json"</span> \
+  -d <span class="tok-str">'{"name":"Alice Chen","country":"US","accredited":true,"kyc":{"sandboxOutcome":"verified"}}'</span>
+<span class="tok-com"># → {"id":"prn_…","secret":"prn_sk_…","kyc":"verified","accredited":true}</span>
+
+<span class="tok-com"># 2 · register the agent's public key under that principal</span>
+npm run cli -w @passport/agent -- register --principal-secret prn_sk_…
+<span class="tok-com"># → registered as agt_…</span>
+
+<span class="tok-com"># 3 · issue the mandate: account.refill ≤ $1,000/tx, ≤ $2,500/week @ Northbank</span>
+curl -s -X POST http://localhost:3000/v1/mandates \
+  -H <span class="tok-str">"content-type: application/json"</span> \
+  -H <span class="tok-str">"authorization: Bearer prn_sk_…"</span> \
+  -d <span class="tok-str">'{"agent":"agt_…","scopes":[{"action":"account.refill",
+       "max_amount_per_tx":100000,"max_amount_per_period":250000,
+       "period":"week","currency":"USD","platforms":["plt_northbank"],
+       "purpose":"trading-capital"}]}'</span>
+<span class="tok-com"># → {"id":"mnd_…","status":"active","issuer_sig":"&lt;JWS by passport issuance key&gt;"}</span>
+
+<span class="tok-com"># 4 · point the agent at that mandate + platform</span>
+npm run cli -w @passport/agent -- use --mandate mnd_… --platform plt_northbank</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note amber">
+        <span class="nk">Custodial issuance (MVP)</span>
+        <p>In the alpha the passport signs the mandate after the principal authorizes it — the CA model. The documented upgrade is principal-held keys / W3C Verifiable Credentials with identical semantics.</p>
+      </div>
+      <p>Now present signed assertions. The agent signs <code>{ mandate_id, action, amount, currency, platform_id, nonce, ts }</code> with its key, attaches the <code>X-Passport</code> header, and calls Northbank:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal · window 2</span><span class="tag">the whole story</span></div>
+        <pre><code>npm run cli -w @passport/agent -- refill --amount 500    <span class="tok-com"># HTTP 200 · allow · new balance $3,500.00</span>
+npm run cli -w @passport/agent -- refill --amount 2000   <span class="tok-com"># HTTP 403 · reason per_tx_cap</span>
+npm run cli -w @passport/agent -- refill --amount 500    <span class="tok-com"># allow … repeat until the $2,500/week cap trips → period_cap</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="reasons">
+        <span class="r ok">ok</span>
+        <span class="r">per_tx_cap</span>
+        <span class="r">period_cap</span>
+        <span class="r">mandate_revoked</span>
+        <span class="r">replay</span>
+        <span class="r">403 missing_passport</span>
+      </div>
+      <p>Each ALLOW returns the full resolved <a href="protocol.html#chain">chain of agency</a> and a JWS receipt. After Northbank executes the refill it <a href="platforms.html#countersign">countersigns</a> the verification — a record signed by both sides.</p>
+
+      <h2 id="revoke">Revoke, and watch the block <a class="h-anchor" href="#revoke">#</a></h2>
+      <p>Revoke the mandate in the principal dashboard (one click), or by API. Verification is a live check, so the next present denies within seconds:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal · window 2</span><span class="tag">revoke</span></div>
+        <pre><code>curl -s -X POST http://localhost:3000/v1/mandates/mnd_…/revoke \
+  -H <span class="tok-str">"authorization: Bearer prn_sk_…"</span>
+<span class="tok-com"># → {"status":"revoked"}</span>
+
+npm run cli -w @passport/agent -- refill --amount 500    <span class="tok-com"># HTTP 403 · reason mandate_revoked</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Load the immutable decision log at <code>http://localhost:3000/platform</code> and paste Northbank's seeded key <code>plt_sk_northbank_dev</code> to see every allow/deny you just produced, with co-signature status and a one-click audit-JSON export.</p>
+
+      <h2 id="mcp">Drive it from Claude Code (MCP) <a class="h-anchor" href="#mcp">#</a></h2>
+      <p><code>npm run seed</code> provisions a principal, agent and mandate in one shot (remember <code>PASSPORT_AGENT_HOME</code>), so the MCP tools and the <code>refill</code> CLI work immediately. Point your MCP config at <code>packages/agent/src/mcp.ts</code> — tools <code>passport_status</code>, <code>passport_present</code>, <code>passport_refill_demo</code> — and see <a href="agents.html#mcp">the agents guide</a>.</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">Claude Code · MCP</span><span class="tag">passport_refill_demo</span></div>
+        <pre><code>passport_refill_demo({ <span class="tok-prop">amount</span>: <span class="tok-num">500</span> })
+<span class="tok-com">// → { decision: "allow", chain: {…}, verification_id: "vrf_…", countersigned: true }</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <h2 id="teardown">Teardown <a class="h-anchor" href="#teardown">#</a></h2>
+      <p><kbd>Ctrl-C</kbd> the <code>npm run dev</code> process. Local state lives in SQLite (<code>apps/passport/passport.db*</code>) and the agent keystore (<code>.passport-agent/</code>) — both are git-ignored. Delete them for a clean slate:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>rm -f apps/passport/passport.db*     <span class="tok-com"># wipe principals, agents, mandates, decision log</span>
+rm -rf .passport-agent               <span class="tok-com"># forget the local agent identity</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <div class="pager">
+        <a class="prev" href="index.html"><span class="pk">← Back</span><span class="pt">Docs overview</span></a>
+        <a class="next" href="platforms.html"><span class="pk">Next →</span><span class="pt">Integrate as a platform</span></a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../site.js"></script>
+<script src="docs.js"></script>

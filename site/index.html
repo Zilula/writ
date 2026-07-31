@@ -1,0 +1,615 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writ — Give your agents authority they can prove</title>
+<meta name="description" content="Writ is the KYA (Know Your Agent) layer: it resolves any agent action to its full chain of agency — agent, mandate, principal, liability — so platforms can accept agent traffic instead of blocking it as fraud.">
+<link rel="stylesheet" href="style.css">
+
+<!-- ============================= NAV ============================= -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 19.2h10" stroke="#34cf9a" stroke-width="1.4" stroke-linecap="round" opacity="0.6"/>
+      </svg>
+      <span><b>Writ</b></span>
+      <span class="kya">KYA</span>
+    </a>
+
+    <nav class="nav-links" id="navlinks">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#integrate">Integrate</a>
+      <a href="#demo">Demo</a>
+      <a href="#mandates">Mandates</a>
+      <a href="launch.html">Launch</a>
+      <a href="docs/">Docs</a>
+      <a class="btn btn-primary btn-sm" href="#demo">Run the demo</a>
+    </nav>
+    <a class="btn btn-primary btn-sm nav-cta" href="#demo">Run the demo</a>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<a id="top"></a>
+
+<!-- ============================= HERO ============================= -->
+<section class="hero">
+  <div class="wrap">
+    <span class="eyebrow hero-eyebrow">KYA · Know Your Agent</span>
+    <h1>Let <span class="g">verified agents</span> transact.</h1>
+    <p class="hero-sub">
+      KYC verifies a person at one point in time. <b>Writ verifies the whole chain of agency</b>
+      behind an action — which agent, under whose mandate, backed by which KYC'd principal, carrying whose
+      liability — so platforms can <b>accept</b> agent traffic instead of blocking it as fraud.
+    </p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#demo">
+        Run the demo
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M4 3l6 4.5L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="btn btn-ghost" href="docs/">Read the spec</a>
+      <span class="hero-note">records, not rails — no custody, no money transmission</span>
+    </div>
+
+    <!-- ===== CHAIN OF AGENCY — the whole pitch ===== -->
+    <div class="diagram-frame">
+      <div class="diagram-cap">
+        <span><span class="dot"></span>&nbsp; Chain of agency</span>
+        <span>resolve any action → the accountable human</span>
+      </div>
+      <div class="diagram-scroll">
+        <svg class="chain-svg" viewBox="0 0 1000 320" role="img"
+             aria-label="Chain of agency: an action resolves back through agent, mandate, principal, to liability.">
+          <defs>
+            <linearGradient id="node" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#16242b"/><stop offset="1" stop-color="#0e171b"/>
+            </linearGradient>
+            <linearGradient id="nodeAcc" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#123028"/><stop offset="1" stop-color="#0e1c19"/>
+            </linearGradient>
+            <linearGradient id="nodeAmb" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#2a2213"/><stop offset="1" stop-color="#1a160e"/>
+            </linearGradient>
+            <marker id="arrL" markerWidth="9" markerHeight="9" refX="6.5" refY="4.5" orient="auto">
+              <path d="M8 1L2 4.5 8 8" fill="none" stroke="#34cf9a" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </marker>
+          </defs>
+
+          <!-- top stamp caption -->
+          <text x="28" y="34" font-family="ui-monospace, Menlo, monospace" font-size="12"
+                letter-spacing="2.5" fill="#7c9096">ACTION</text>
+          <text x="972" y="34" text-anchor="end" font-family="ui-monospace, Menlo, monospace" font-size="12"
+                letter-spacing="2.5" fill="#e6a63c">LIABILITY</text>
+          <line x1="98" y1="30" x2="902" y2="30" stroke="#1e2b31" stroke-width="1" stroke-dasharray="2 5"/>
+
+          <!-- connectors (arrows point LEFT: each item resolves to the next) -->
+          <!-- n0.right=188 n1.left=224 ; y=180 -->
+          <g stroke="#34cf9a" stroke-width="1.6">
+            <line x1="224" y1="180" x2="192" y2="180" marker-end="url(#arrL)"/>
+            <line x1="420" y1="180" x2="388" y2="180" marker-end="url(#arrL)"/>
+            <line x1="616" y1="180" x2="584" y2="180" marker-end="url(#arrL)"/>
+            <line x1="812" y1="180" x2="780" y2="180" marker-end="url(#arrL)"/>
+          </g>
+          <g font-family="ui-monospace, Menlo, monospace" font-size="11" fill="#7c9096" text-anchor="middle" letter-spacing="0.5">
+            <text x="206" y="158">signs</text>
+            <text x="402" y="158">authorizes</text>
+            <text x="598" y="158">issued&#160;by</text>
+            <text x="794" y="158">bears</text>
+          </g>
+
+          <!-- ===== nodes ===== -->
+          <!-- Action -->
+          <g>
+            <rect x="28" y="128" width="160" height="104" rx="12" fill="url(#node)" stroke="#263943" stroke-width="1.2"/>
+            <circle cx="52" cy="156" r="11" fill="none" stroke="#34cf9a" stroke-width="1.4"/>
+            <path d="M47 158.5l4 3.5 6-8" stroke="#59e3b3" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="72" y="153" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096" letter-spacing="0.5">event</text>
+            <text x="72" y="166" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="640" fill="#e8eff0">Action</text>
+            <line x1="44" y1="182" x2="172" y2="182" stroke="#1e2b31"/>
+            <text x="44" y="201" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#b0c0c4">account.refill</text>
+            <text x="44" y="218" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#34cf9a">$500.00</text>
+          </g>
+
+          <!-- Agent -->
+          <g>
+            <rect x="224" y="128" width="160" height="104" rx="12" fill="url(#nodeAcc)" stroke="#2f6b52" stroke-width="1.2"/>
+            <path d="M240 150h20v14h-20z" fill="none" stroke="#34cf9a" stroke-width="1.3"/>
+            <path d="M244 150v-3M250 150v-3M256 150v-3M244 164v3M250 164v3M256 164v3M240 155h-3M240 160h-3M260 155h3M260 160h3" stroke="#34cf9a" stroke-width="1.2"/>
+            <circle cx="250" cy="157" r="2.4" fill="#59e3b3"/>
+            <text x="272" y="153" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096" letter-spacing="0.5">agt_</text>
+            <text x="272" y="166" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="640" fill="#e8eff0">Agent</text>
+            <line x1="240" y1="182" x2="368" y2="182" stroke="#1e2b31"/>
+            <text x="240" y="201" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#b0c0c4">treasury-bot</text>
+            <text x="240" y="218" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096">Ed25519 · claude-code</text>
+          </g>
+
+          <!-- Mandate -->
+          <g>
+            <rect x="420" y="128" width="160" height="104" rx="12" fill="url(#node)" stroke="#263943" stroke-width="1.2"/>
+            <path d="M438 148h14l6 6v16h-20z" fill="none" stroke="#34cf9a" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M452 148v6h6" fill="none" stroke="#34cf9a" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M441 162h13M441 166h10" stroke="#34cf9a" stroke-width="1.1"/>
+            <circle cx="454" cy="167" r="5" fill="none" stroke="#59e3b3" stroke-width="1.2"/>
+            <text x="470" y="153" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096" letter-spacing="0.5">mnd_</text>
+            <text x="470" y="166" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="640" fill="#e8eff0">Mandate</text>
+            <line x1="436" y1="182" x2="564" y2="182" stroke="#1e2b31"/>
+            <text x="436" y="201" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#b0c0c4">scoped · signed</text>
+            <text x="436" y="218" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#e6a63c">revocable</text>
+          </g>
+
+          <!-- Principal -->
+          <g>
+            <rect x="616" y="128" width="160" height="104" rx="12" fill="url(#nodeAcc)" stroke="#2f6b52" stroke-width="1.2"/>
+            <circle cx="642" cy="153" r="5.5" fill="none" stroke="#34cf9a" stroke-width="1.3"/>
+            <path d="M632 170c1.5-6 19-6 20 0" fill="none" stroke="#34cf9a" stroke-width="1.3" stroke-linecap="round"/>
+            <text x="662" y="153" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096" letter-spacing="0.5">prn_</text>
+            <text x="662" y="166" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="640" fill="#e8eff0">Principal</text>
+            <line x1="632" y1="182" x2="760" y2="182" stroke="#1e2b31"/>
+            <text x="632" y="201" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#34cf9a">KYC verified</text>
+            <text x="632" y="218" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096">US · accredited</text>
+          </g>
+
+          <!-- Liability -->
+          <g>
+            <rect x="812" y="128" width="160" height="104" rx="12" fill="url(#nodeAmb)" stroke="#7a5f27" stroke-width="1.2"/>
+            <path d="M838 148l10 3v8c0 6-5 9-10 11-5-2-10-5-10-11v-8z" fill="none" stroke="#e6a63c" stroke-width="1.3" stroke-linejoin="round"/>
+            <path d="M833 160l3.5 3.5 6-6.5" stroke="#f4c56b" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="860" y="153" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096" letter-spacing="0.5">bearer</text>
+            <text x="860" y="166" font-family="-apple-system, Segoe UI, Roboto, sans-serif" font-size="15" font-weight="640" fill="#e8eff0">Liability</text>
+            <line x1="828" y1="182" x2="956" y2="182" stroke="#1e2b31"/>
+            <text x="828" y="201" font-family="ui-monospace, Menlo, monospace" font-size="11.5" fill="#b0c0c4">accountable party</text>
+            <text x="828" y="218" font-family="ui-monospace, Menlo, monospace" font-size="10.5" fill="#7c9096">disputes · recourse</text>
+          </g>
+
+          <!-- bottom caption -->
+          <text x="500" y="292" text-anchor="middle" font-family="-apple-system, Segoe UI, Roboto, sans-serif"
+                font-size="13.5" fill="#b0c0c4">One signed assertion. One round trip. A resolvable, co-signed record of who is accountable.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= PROBLEM ============================= -->
+<section class="section divider" id="problem">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow amber">The gap</span>
+      <h2>Platforms block agent traffic because they can't answer one question.</h2>
+      <p>
+        An API request arrives that wants to move real value — refill an account, place an order, subscribe to a fund.
+        No compliance regime today can resolve <b style="color:var(--ink)">who committed this action</b>, so the safe
+        default is to reject it as fraud. Legitimate, well-funded agent volume gets thrown away at the door.
+      </p>
+    </div>
+
+    <div class="grid grid-4">
+      <div class="card qcard"><span class="q">?</span><h3>Human or agent?</h3><p>The request looks like traffic from a person, but it isn't. Nothing on the wire distinguishes the two.</p></div>
+      <div class="card qcard"><span class="q">?</span><h3>Whose agent?</h3><p>If it's an agent, who runs it? An anonymous key is not a counterparty you can transact with.</p></div>
+      <div class="card qcard"><span class="q">?</span><h3>What authority?</h3><p>Was it actually allowed to do this — this action, this amount, on this platform, right now?</p></div>
+      <div class="card qcard"><span class="q">?</span><h3>Whose liability?</h3><p>If it goes wrong, who bears it? Who do you dispute with, screen for sanctions, and hold accountable?</p></div>
+    </div>
+
+    <div class="pivot">
+      <span class="k" style="flex:none;padding-top:3px">The shift</span>
+      <p>KYC verified a <b>point</b> — one identity, once. The passport verifies the <b>chain</b> — every action resolved
+        to a scoped mandate and a KYC'd principal who carries the liability. That's the difference between blocking agents
+        and banking them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= HOW IT WORKS ============================= -->
+<section class="section divider" id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>Three moves. One round trip at the edge.</h2>
+      <p>Principals onboard once and hand out narrow, revocable authority. Agents sign every request. Platforms verify the chain with a single call that fails closed.</p>
+    </div>
+
+    <div class="grid grid-3 steps">
+      <div class="card step">
+        <span class="snum">STEP 01</span>
+        <div class="sicon">
+          <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+            <circle cx="16" cy="16" r="6" stroke="#34cf9a" stroke-width="1.6"/>
+            <path d="M6 33c1.6-8 18.4-8 20 0" stroke="#34cf9a" stroke-width="1.6" stroke-linecap="round"/>
+            <rect x="26" y="19" width="16" height="20" rx="2.5" stroke="#59e3b3" stroke-width="1.5"/>
+            <path d="M30 26h8M30 30h8M30 34h5" stroke="#59e3b3" stroke-width="1.4" stroke-linecap="round"/>
+            <circle cx="36" cy="17" r="4.4" fill="#0a0e10" stroke="#e6a63c" stroke-width="1.4"/>
+            <path d="M34.1 17l1.4 1.4 2.4-2.7" stroke="#e6a63c" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Principal onboards, issues a scoped mandate</h3>
+        <p>A human or entity passes KYC once, registers an agent's public key, and grants a narrow mandate: this action, these caps, this platform, expiring — and revocable in seconds.</p>
+        <span class="stag">prn_ → mnd_ · signed grant</span>
+      </div>
+
+      <div class="card step">
+        <span class="snum">STEP 02</span>
+        <div class="sicon">
+          <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+            <circle cx="15" cy="24" r="8" stroke="#34cf9a" stroke-width="1.6"/>
+            <circle cx="15" cy="24" r="2.6" fill="#59e3b3"/>
+            <path d="M22 24h18l-3-3M40 24l-3 3M31 24v5" stroke="#34cf9a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7 12l4 4M39 34l-4-4" stroke="#e6a63c" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+        </div>
+        <h3>Agent signs each request</h3>
+        <p>The agent SDK (or MCP server in Claude Code) holds the keypair and signs a per-request assertion — action, amount, platform, nonce, timestamp — attaching it as an <span class="mono">X-Passport</span> header.</p>
+        <span class="stag">agt_ key · JWS · nonce + ts</span>
+      </div>
+
+      <div class="card step">
+        <span class="snum">STEP 03</span>
+        <div class="sicon">
+          <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
+            <path d="M12 15a15 15 0 0 1 27 6" stroke="#34cf9a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M39 12v9h-9" stroke="#34cf9a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M34 31a15 15 0 0 1-27-6" stroke="#59e3b3" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M7 34v-9h9" stroke="#59e3b3" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 23l3 3 6-7" stroke="#34cf9a" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>Platform verifies in one call</h3>
+        <p>One middleware line calls <span class="mono">/v1/verify</span>. The passport checks signature, mandate, scope, live revocation, period counters, KYC and sanctions — then returns allow/deny with the resolved chain and a signed receipt.</p>
+        <span class="stag">plt_ → vrf_ · allow / deny · co-signable</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= INTEGRATE ============================= -->
+<section class="section divider" id="integrate">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Integrate</span>
+      <h2>Accept agents safely in about ten lines.</h2>
+      <p>Drop one middleware in front of the routes agents call. It fails closed. Anonymous traffic gets a <span class="mono">403 KYA required</span> with an onboarding link — so the requests you used to reject become qualified leads.</p>
+    </div>
+
+    <div class="integ-grid">
+      <!-- platform middleware -->
+      <div class="code">
+        <div class="code-top">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 3L2 6.5 5 10M8 3l3 3.5L8 10" stroke="#7c9096" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="fname">server.ts</span><span class="tag">platform · @passport/verify</span>
+        </div>
+        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">requireKYA</span> } <span class="tok-kw">from</span> <span class="tok-str">"@passport/verify"</span>;
+
+<span class="tok-com">// Accept agent traffic — one round trip, fails closed.</span>
+app.<span class="tok-fn">post</span>(
+  <span class="tok-str">"/v1/account/refill"</span>,
+  <span class="tok-fn">requireKYA</span>({ <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span> }), <span class="tok-com">// ← the integration</span>
+  <span class="tok-kw">async</span> (c) => {
+    <span class="tok-kw">const</span> { chain } = c.<span class="tok-fn">get</span>(<span class="tok-str">"kya"</span>);   <span class="tok-com">// resolved chain</span>
+    <span class="tok-kw">await</span> accounts.<span class="tok-fn">refill</span>(c.req.<span class="tok-fn">valid</span>(<span class="tok-str">"json"</span>));
+    <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ <span class="tok-prop">ok</span>: <span class="tok-num">true</span>, <span class="tok-prop">principal</span>: chain.principal });
+  }
+);</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <!-- agent header + 403 -->
+      <div style="display:grid; gap:18px;">
+        <div class="code">
+          <div class="code-top">
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5" stroke="#7c9096" stroke-width="1.2"/><path d="M6.5 4v2.5l1.7 1" stroke="#7c9096" stroke-width="1.2" stroke-linecap="round"/></svg>
+            <span class="fname">request</span><span class="tag">agent · X-Passport</span>
+          </div>
+          <pre><code><span class="tok-kw">POST</span> /v1/account/refill <span class="tok-punc">HTTP/1.1</span>
+<span class="tok-prop">Host</span>: northbank.sandbox
+<span class="tok-prop">Content-Type</span>: application/json
+<span class="tok-prop">X-Passport</span>: <span class="tok-str">eyJhbGciOiJFZERTQSJ9.eyJtYW5kYXRl</span>
+            <span class="tok-str">X2lkIjoibW5kX3RyIiwiYWN0aW9uIjoi…</span>
+
+<span class="tok-com">// agent key signs this assertion, per request</span>
+{ <span class="tok-prop">"mandate_id"</span>: <span class="tok-str">"mnd_tr…"</span>, <span class="tok-prop">"action"</span>: <span class="tok-str">"account.refill"</span>,
+  <span class="tok-prop">"amount"</span>: <span class="tok-num">50000</span>, <span class="tok-prop">"currency"</span>: <span class="tok-str">"USD"</span>,
+  <span class="tok-prop">"platform_id"</span>: <span class="tok-str">"plt_northbank"</span>,
+  <span class="tok-prop">"nonce"</span>: <span class="tok-str">"3f9a…"</span>, <span class="tok-prop">"ts"</span>: <span class="tok-str">"2026-07-22T18:04:11Z"</span> }</code></pre>
+          <button class="copy-btn" data-copy>Copy</button>
+        </div>
+
+        <!-- 403 block page = lead capture -->
+        <div class="blockpage">
+          <div class="status">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l6 3.5v4C13 12 7 13.5 7 13.5S1 12 1 8.5v-4z" stroke="#e6a63c" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 4.5v3.2M7 9.6v.1" stroke="#e6a63c" stroke-width="1.4" stroke-linecap="round"/></svg>
+            HTTP 403 · KYA required
+          </div>
+          <h3>No passport on this request.</h3>
+          <p>The middleware never executes the action for anonymous agents. Instead it returns a structured block with a link to onboard — the block-page that turns rejected traffic into a lead.</p>
+          <div class="lead-flow">anonymous&#160;agent&#160;&#8594;&#160;403&#160;&#8594;&#160;<b>onboard&#160;&#8594;&#160;mandate&#160;&#8594;&#160;verified&#160;buyer</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= DEMO ============================= -->
+<section class="section divider" id="demo">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">The demo · this is the pitch</span>
+      <h2>Northbank Sandbox — a fake brokerage with a real API.</h2>
+      <p>
+        <span class="mono">treasury-bot</span> holds a mandate: <b style="color:var(--ink)">account.refill ≤ $1,000/tx, ≤ $2,500/week</b>
+        at Northbank. Watch the passport allow what's in scope, deny what isn't, react to a live revocation, and
+        turn away an anonymous caller.
+      </p>
+    </div>
+
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span class="ttitle">treasury-bot @ claude-code&#160;&#160;·&#160;&#160;northbank.sandbox</span>
+      </div>
+      <div class="terminal-body">
+
+        <span class="tline t-cmd"><span class="prompt">$</span> passport present --action account.refill --amount <span style="color:#f4c56b">500</span></span>
+        <div class="verdict allow">
+          <span class="tag">ALLOW</span><span class="amt">$500.00</span>
+          <span class="reason">reason <code style="color:#59e3b3">ok</code> · receipt vrf_9c1… signed</span>
+          <span class="remain">remaining this week $2,000.00</span>
+        </div>
+
+        <span class="tline t-cmd"><span class="prompt">$</span> passport present --action account.refill --amount <span style="color:#f4c56b">2000</span></span>
+        <div class="verdict deny">
+          <span class="tag">DENY</span><span class="amt">$2,000.00</span>
+          <span class="reason">reason <code>per_tx_cap</code> · mandate cap $1,000 / tx</span>
+        </div>
+
+        <span class="tline t-cmd"><span class="prompt">$</span> passport present --action account.refill --amount <span style="color:#f4c56b">900</span></span>
+        <div class="verdict allow">
+          <span class="tag">ALLOW</span><span class="amt">$900.00</span>
+          <span class="reason">reason <code style="color:#59e3b3">ok</code></span>
+          <span class="remain">remaining this week $1,100.00</span>
+        </div>
+
+        <span class="tline t-cmd"><span class="prompt">$</span> passport present --action account.refill --amount <span style="color:#f4c56b">900</span></span>
+        <div class="verdict allow">
+          <span class="tag">ALLOW</span><span class="amt">$900.00</span>
+          <span class="reason">reason <code style="color:#59e3b3">ok</code></span>
+          <span class="remain">remaining this week $200.00</span>
+        </div>
+
+        <span class="tline t-cmd"><span class="prompt">$</span> passport present --action account.refill --amount <span style="color:#f4c56b">900</span></span>
+        <div class="verdict deny">
+          <span class="tag">DENY</span><span class="amt">$900.00</span>
+          <span class="reason">reason <code>period_cap</code> · only $200.00 left this week</span>
+        </div>
+
+        <div class="revoke-line">⟳ principal revokes <b>mnd_tr7…</b> in the dashboard — one click, propagates in &lt; 2s</div>
+
+        <span class="tline t-cmd"><span class="prompt">$</span> passport present --action account.refill --amount <span style="color:#f4c56b">500</span></span>
+        <div class="verdict deny">
+          <span class="tag">DENY</span><span class="amt">$500.00</span>
+          <span class="reason">reason <code>mandate_revoked</code> · live revocation check</span>
+        </div>
+
+        <span class="tline t-cmd"><span class="prompt">$</span> curl -s -X POST northbank.sandbox/v1/account/refill -d amount=250 <span class="t-note"># no X-Passport header</span></span>
+        <div class="verdict block">
+          <span class="tag">403</span><span class="amt">KYA required</span>
+          <span class="reason">onboard → <span style="color:#f4c56b">northbank.sandbox/kya/start</span></span>
+        </div>
+
+        <span class="tline t-dim">&#160;</span>
+      </div>
+    </div>
+
+    <p class="lede" style="margin-top:22px; max-width:70ch;">
+      Every ALLOW returns the full resolved chain and a JWS receipt. After executing, the platform can
+      <span class="mono">countersign</span> the verification — a record signed by both sides is nearly incontestable.
+    </p>
+  </div>
+</section>
+
+<!-- ============================= MANDATES ============================= -->
+<section class="section divider" id="mandates">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">Mandates</span>
+      <h2>A scoped, signed, revocable grant — the heart of the system.</h2>
+      <p>A mandate is the narrowest possible authority: one principal, one agent, specific actions with hard caps, an expiry, and a live status. Platforms read the attributes they need — never the identity documents behind them.</p>
+    </div>
+
+    <div class="mandate-grid">
+      <div class="code">
+        <div class="code-top">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M3.5 2h4l2.5 2.5V11h-6.5z" stroke="#7c9096" stroke-width="1.2" stroke-linejoin="round"/><path d="M7.5 2v2.5H10" stroke="#7c9096" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          <span class="fname">mandate.json</span><span class="tag">signed grant</span>
+        </div>
+        <pre><code>{
+  <span class="tok-prop">"id"</span>: <span class="tok-str">"mnd_tr7…"</span>,
+  <span class="tok-prop">"principal"</span>: <span class="tok-str">"prn_a1…"</span>,
+  <span class="tok-prop">"agent"</span>: <span class="tok-str">"agt_9f…"</span>,
+  <span class="tok-prop">"scopes"</span>: [{
+    <span class="tok-prop">"action"</span>: <span class="tok-str">"account.refill"</span>,
+    <span class="tok-prop">"max_amount_per_tx"</span>: <span class="tok-num">100000</span>,
+    <span class="tok-prop">"max_amount_per_period"</span>: <span class="tok-num">250000</span>,
+    <span class="tok-prop">"period"</span>: <span class="tok-str">"week"</span>,
+    <span class="tok-prop">"currency"</span>: <span class="tok-str">"USD"</span>,
+    <span class="tok-prop">"platforms"</span>: [<span class="tok-str">"plt_northbank"</span>],
+    <span class="tok-prop">"purpose"</span>: <span class="tok-str">"trading-capital"</span>
+  }],
+  <span class="tok-prop">"not_before"</span>: <span class="tok-str">"2026-07-22T00:00:00Z"</span>,
+  <span class="tok-prop">"expires_at"</span>: <span class="tok-str">"2026-08-22T00:00:00Z"</span>,
+  <span class="tok-prop">"status"</span>: <span class="tok-str">"active"</span>,
+  <span class="tok-prop">"issuer_sig"</span>: <span class="tok-str">"&lt;JWS by passport issuance key&gt;"</span>
+}</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+
+      <div class="mandate-facets">
+        <div class="facet">
+          <svg class="fi" width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="8" width="14" height="9" rx="2" stroke="#34cf9a" stroke-width="1.4"/><path d="M6 8V6a4 4 0 0 1 8 0v2" stroke="#34cf9a" stroke-width="1.4"/></svg>
+          <div><span class="fk">max_amount_per_tx · per_period</span><h4>Hard caps</h4><p>Per-transaction and cumulative-per-period ceilings in minor units. The passport maintains the counters and enforces them server-side.</p></div>
+        </div>
+        <div class="facet">
+          <svg class="fi" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="#34cf9a" stroke-width="1.4"/><path d="M10 6v4.4l3 2" stroke="#34cf9a" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <div><span class="fk">not_before · expires_at</span><h4>Time-boxed</h4><p>Authority is valid only inside a window. Outside it, the passport denies before any other check runs.</p></div>
+        </div>
+        <div class="facet">
+          <svg class="fi" width="20" height="20" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.5" stroke="#e6a63c" stroke-width="1.4"/><path d="M5.2 5.2l9.6 9.6" stroke="#e6a63c" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <div><span class="fk">status: active → revoked</span><h4>Instant revocation</h4><p>One click in the principal dashboard. Verification is a live check, so the next request denies within seconds — no waiting on token expiry.</p></div>
+        </div>
+        <div class="facet">
+          <svg class="fi" width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M10 2.5l6 2.5v4.2C16 13.5 10 17.5 10 17.5S4 13.5 4 11.2V5z" stroke="#34cf9a" stroke-width="1.4" stroke-linejoin="round"/><path d="M7.4 10l1.8 1.8 3.6-4" stroke="#59e3b3" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div><span class="fk">selective disclosure</span><h4>Attributes, not documents</h4><p>Platforms see KYC level, country, and an accreditation flag — never the underlying identity documents, unless the mandate grants it or a lawful request compels it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= POSITIONING ============================= -->
+<section class="section-tight divider">
+  <div class="wrap">
+    <span class="eyebrow" style="display:block;margin-bottom:22px">Where we sit</span>
+    <div class="posit">
+      <div class="p"><span class="pk">Category law</span><p><b>Records, not rails.</b> We attest decisions; we never custody or move value.</p></div>
+      <div class="p"><span class="pk">Rails-neutral</span><p><b>x402 · AP2 · ACP interop.</b> AP2 mandates map to ours 1:1 — the KYA layer any rail can call.</p></div>
+      <div class="p"><span class="pk">Regulatory posture</span><p><b>No custody, no money transmission.</b> KYC through licensed vendors; attestation only.</p></div>
+      <div class="p"><span class="pk">Subject rights</span><p><b>FCRA-shaped by design.</b> Access, correction, and dispute flows are first-class — regulation as moat.</p></div>
+      <div class="p"><span class="pk">Standards path</span><p><b>W3C VC / JWS migration.</b> Token format tracks the standard; a migration is a serializer change.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FAQ ============================= -->
+<section class="section divider" id="faq">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow">FAQ</span>
+      <h2>Regulatory posture, privacy, and who goes first.</h2>
+    </div>
+
+    <div class="faq">
+      <details class="qa" open>
+        <summary><span class="qnum">01</span> Are you a money transmitter or custodian?
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="qbody">No. Writ is an attestation layer. We sell <b>decisions and records</b>, never movement of value — we never touch, hold, or route funds. KYC runs through licensed vendors behind a pluggable interface. That keeps us out of custody and money-transmission regimes by design.</div>
+      </details>
+
+      <details class="qa">
+        <summary><span class="qnum">02</span> What does a platform actually see about the principal?
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="qbody">Attributes, not identity documents. A verify response exposes KYC level, country, and an accreditation flag — enough to make a decision, nothing more. Full identity is disclosed only when the mandate explicitly grants it, or a lawful request compels it. Subject access, correction, and dispute flows are built in from day one (FCRA-shaped).</div>
+      </details>
+
+      <details class="qa">
+        <summary><span class="qnum">03</span> Who integrates first?
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="qbody">Platforms losing agent-originated volume they'd love to accept: trading and prop platforms, exchanges and on-ramps, ad-budget top-ups, API-credit refills, and marketplaces. The refill/deposit primitive generalizes everywhere agents want to move value into a platform.</div>
+      </details>
+
+      <details class="qa">
+        <summary><span class="qnum">04</span> Do you compete with x402 / AP2 / ACP payment rails?
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="qbody">No — we're the identity layer any of them can call. Rails-neutral by the law of the category: AP2's mandates and ours are meant to map 1:1. A payment rail moves the value; the passport answers whether the agent moving it is authorized and who's accountable.</div>
+      </details>
+
+      <details class="qa">
+        <summary><span class="qnum">05</span> How do agents hold keys today, and where's this going?
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="qbody">The agent runtime holds an Ed25519 keypair and registers the public key with us. MVP mandate issuance is custodial — we sign mandates after the principal authorizes in the dashboard (the CA model). The documented upgrade path is principal-held keys and W3C Verifiable Credentials with identical semantics, so the migration is a serializer change rather than a rewrite.</div>
+      </details>
+
+      <details class="qa">
+        <summary><span class="qnum">06</span> What's in the alpha, and what's deliberately out?
+          <svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </summary>
+        <div class="qbody"><b>In:</b> the full chain model, sandbox KYC + stub sanctions, mandates with caps and revocation, the verify + countersign API, the Northbank demo, the MCP server, a CLI, and audit export. <b>Documented but not built yet:</b> real KYC vendors, principal-held keys/VCs, webhooks, multi-sig mandates, per-jurisdiction rulepacks, and agent reputation scores.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FINAL CTA ============================= -->
+<section class="section">
+  <div class="wrap">
+    <div class="cta-final">
+      <span class="eyebrow" style="justify-content:center">Alpha · live sandbox</span>
+      <h2>Give your agents authority they can prove.</h2>
+      <p>The sandbox is live right now: the passport service runs at <a href="https://passport-production-f136.up.railway.app/v1/health">passport&#8209;production&#8209;f136.up.railway.app</a> and the KYA&#8209;gated Northbank brokerage at <a href="https://northbank-production.up.railway.app">northbank&#8209;production.up.railway.app</a>. Send an anonymous refill and get the <code>403 KYA required</code> with an onboarding link — one line, nothing to install:</p>
+      <div class="cmd" style="max-width:100%; flex-wrap:wrap; word-break:break-all; text-align:left">
+        <span class="prompt">$</span>
+        <span id="quickcmd">curl -i -X POST https://northbank-production.up.railway.app/api/refill -d '{"amount_minor":50000}'</span>
+        <button class="mini-copy" data-copy data-copytarget="quickcmd">Copy</button>
+      </div>
+      <p style="font-family:var(--mono); font-size:12px; color:var(--muted); margin:-14px auto 26px; max-width:56ch">→ HTTP&#160;403 · <span style="color:var(--amber-2)">KYA&#160;required</span> · resolve the whole chain (allow / cap-deny / revoke) on the <a href="launch.html">Launch page</a>.</p>
+      <div class="row">
+        <a class="btn btn-primary" href="docs/quickstart.html">
+          Quickstart
+          <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><path d="M4 3l6 4.5L4 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="docs/">Read the docs</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FOOTER ============================= -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="fbrandcol">
+        <a class="brand" href="#top">
+          <svg class="mark" width="24" height="24" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+            <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+            <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span><b>Writ</b></span>
+        </a>
+        <p class="fabout">The KYA layer for agentic commerce. Records, not rails — the neutral attestation service that resolves any agent action to an accountable human.</p>
+      </div>
+      <div>
+        <h5>Product</h5>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#demo">The demo</a></li>
+          <li><a href="launch.html">Launch · reproduce it</a></li>
+          <li><a href="#mandates">Mandates</a></li>
+          <li><a href="#integrate">Integrate</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Docs</h5>
+        <ul>
+          <li><a href="docs/quickstart.html">Quickstart</a></li>
+          <li><a href="docs/platforms.html">For platforms</a></li>
+          <li><a href="docs/agents.html">For agents</a></li>
+          <li><a href="docs/protocol.html">Protocol spec</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Company</h5>
+        <ul>
+          <li><a href="#faq">FAQ</a></li>
+          <li><a href="#" aria-disabled="true">Security</a></li>
+          <li><a href="#" aria-disabled="true">Privacy &amp; subject rights</a></li>
+          <li><a href="#" aria-disabled="true">Contact</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Writ</span>
+      <span class="mono">records, not rails · no custody · no money transmission</span>
+      <span class="badge-alpha">Alpha · v0.1</span>
+    </div>
+  </div>
+</footer>
+
+<script src="site.js"></script>

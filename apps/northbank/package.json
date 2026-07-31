@@ -1,0 +1,19 @@
+{
+  "name": "@passport/northbank",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Northbank Sandbox — the demo brokerage (Hono). Its /api/refill is gated by the real @passport/verify middleware.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "@passport/core": "*",
+    "@passport/verify": "*",
+    "hono": "^4.6.15"
+  }
+}

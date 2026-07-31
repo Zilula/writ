@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.next/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.env
+.env.local
+.env.*.local
+.passport/
+.northbank/
+.passport-agent/
+.demo-agent/
+*.log
+.DS_Store
+coverage/
+*.tsbuildinfo
+apps/passport/drizzle/
+
+# npm pack output
+*.tgz
