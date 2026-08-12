@@ -86,8 +86,8 @@ Amounts in minor units. MVP issuance is custodial (we sign mandates after the pr
 
 ## 5. SDKs
 
-- **Platform middleware** (`@passport/verify`): Express/Hono/Next middleware — `requireKYA({ action: "account.refill" })` — ~10 lines to integrate, fails closed.
-- **Agent SDK** (`@passport/agent`): holds the keypair, signs assertions, attaches headers. Plus an **MCP server** exposing `passport_present` / `passport_status` tools so Claude Code (and any MCP-capable runtime) can transact with a passport today.
+- **Platform middleware** (`@writhq/verify`): Express/Hono/Next middleware — `requireKYA({ action: "account.refill" })` — ~10 lines to integrate, fails closed.
+- **Agent SDK** (`@writhq/sdk`): holds the keypair, signs assertions, attaches headers. Plus an **MCP server** (`@writhq/mcp`) exposing `passport_present` / `passport_status` tools so Claude Code (and any MCP-capable runtime) can transact with a passport today.
 
 ## 6. The demo (this IS the pitch)
 

@@ -1,7 +1,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>For agents — Writ docs</title>
-<meta name="description" content="Give your agent a passport: the @passport/agent SDK, the MCP server for Claude Code (passport_present / passport_status), and the CLI. Hold a key, sign assertions, transact.">
+<meta name="description" content="Give your agent a passport: the @writhq/sdk agent SDK, the @writhq/mcp MCP server for Claude Code (passport_present / passport_status), and the CLI. Hold a key, sign assertions, transact.">
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="docs.css">
 
@@ -17,6 +17,7 @@
     </a>
     <nav class="nav-links" id="navlinks">
       <a href="quickstart.html">Quickstart</a>
+      <a href="first-api.html">Playbook</a>
       <a href="platforms.html">Platforms</a>
       <a href="agents.html">Agents</a>
       <a href="protocol.html">Protocol</a>
@@ -40,6 +41,7 @@
       <ul>
         <li><a href="index.html">Overview</a></li>
         <li><a href="quickstart.html">Quickstart</a></li>
+        <li><a href="first-api.html">Playbook: first API</a></li>
         <li><a href="platforms.html">For platforms</a></li>
         <li><a href="agents.html" class="active">For agents</a></li>
         <li><a href="protocol.html">Protocol spec</a></li>
@@ -76,41 +78,46 @@
       <p>The SDK holds the keypair, signs assertions, and attaches headers.</p>
       <div class="code">
         <div class="code-top"><span class="fname">terminal</span></div>
-        <pre><code>npm i @passport/agent</code></pre>
+        <pre><code>npm i @writhq/sdk</code></pre>
         <button class="copy-btn" data-copy>Copy</button>
       </div>
       <div class="code">
-        <div class="code-top"><span class="fname">agent.ts</span><span class="tag">@passport/agent</span></div>
-        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">Passport</span> } <span class="tok-kw">from</span> <span class="tok-str">"@passport/agent"</span>;
+        <div class="code-top"><span class="fname">agent.ts</span><span class="tag">@writhq/sdk</span></div>
+        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">PassportAgent</span> } <span class="tok-kw">from</span> <span class="tok-str">"@writhq/sdk"</span>;
 
-<span class="tok-kw">const</span> passport = <span class="tok-kw">await</span> <span class="tok-fn">Passport</span>.<span class="tok-fn">load</span>({
-  <span class="tok-prop">agent</span>: <span class="tok-str">"agt_9f…"</span>,
-  <span class="tok-prop">keyFile</span>: <span class="tok-str">"~/.passport/treasury-bot.key"</span>, <span class="tok-com">// Ed25519 private key</span>
-  <span class="tok-prop">mandate</span>: <span class="tok-str">"mnd_tr7…"</span>,
+<span class="tok-com">// loads (or creates) the local Ed25519 keystore — PASSPORT_AGENT_HOME</span>
+<span class="tok-kw">const</span> agent = <span class="tok-kw">await</span> <span class="tok-fn">PassportAgent</span>.<span class="tok-fn">load</span>({
+  <span class="tok-prop">passportUrl</span>: <span class="tok-str">"https://passport-production-f136.up.railway.app"</span>,
+  <span class="tok-prop">name</span>: <span class="tok-str">"treasury-bot"</span>, <span class="tok-prop">runtime</span>: <span class="tok-str">"claude-code"</span>,
 });
 
-<span class="tok-com">// signs the assertion &amp; calls the platform for you</span>
-<span class="tok-kw">const</span> res = <span class="tok-kw">await</span> passport.<span class="tok-fn">request</span>(<span class="tok-str">"https://northbank.sandbox/v1/account/refill"</span>, {
+<span class="tok-com">// one-time: principal registers agent.publicJwk → agt_…, then pin context</span>
+agent.<span class="tok-fn">setAgentId</span>(<span class="tok-str">"agt_9f…"</span>);
+agent.<span class="tok-fn">setContext</span>({ <span class="tok-prop">mandate</span>: <span class="tok-str">"mnd_tr7…"</span>, <span class="tok-prop">platform</span>: <span class="tok-str">"plt_northbank"</span> });
+
+<span class="tok-com">// every call after: signs the assertion &amp; presents X-Passport for you</span>
+<span class="tok-kw">const</span> res = <span class="tok-kw">await</span> agent.<span class="tok-fn">present</span>(<span class="tok-str">"https://northbank-production.up.railway.app/api/refill"</span>, {
   <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span>,
-  <span class="tok-prop">amount</span>: <span class="tok-num">50000</span>, <span class="tok-prop">currency</span>: <span class="tok-str">"USD"</span>,
-  <span class="tok-prop">body</span>: { <span class="tok-prop">amount</span>: <span class="tok-num">50000</span>, <span class="tok-prop">currency</span>: <span class="tok-str">"USD"</span> },
+  <span class="tok-prop">amount</span>: <span class="tok-num">50000</span>, <span class="tok-prop">currency</span>: <span class="tok-str">"USD"</span>, <span class="tok-com">// minor units</span>
 });
-<span class="tok-com">// res.ok === true · res.passport.decision === "allow"</span></code></pre>
+<span class="tok-com">// res.status === 200 · res.body carries the decision, chain, and receipt</span></code></pre>
         <button class="copy-btn" data-copy>Copy</button>
       </div>
 
       <h2 id="register">Register &amp; rotate <a class="h-anchor" href="#register">#</a></h2>
-      <p>Register the public key once; rotate it any time without re-issuing mandates.</p>
+      <p>Register the public key once; rotate it any time without re-issuing mandates. Registration is <strong>principal-authorized</strong> — the principal registers your public key under their account. From a repo checkout the CLI wraps it:</p>
       <div class="code">
         <div class="code-top"><span class="fname">terminal</span><span class="tag">CLI</span></div>
-        <pre><code>passport agent init --name treasury-bot --runtime claude-code
-<span class="tok-com"># generates a keypair, registers the public key → agt_9f…</span>
+        <pre><code>export PASSPORT_AGENT_HOME="$PWD/.passport-agent"   <span class="tok-com"># pin the keystore</span>
 
-passport agent rotate --agent agt_9f…
-<span class="tok-com"># issues a new keypair; old signatures stop verifying</span></code></pre>
+npm run cli -w @passport/agent -- init
+<span class="tok-com"># generates the local keypair, prints the public JWK</span>
+
+npm run cli -w @passport/agent -- register --principal-secret prn_sk_…
+<span class="tok-com"># principal registers the public key → agt_9f…</span></code></pre>
         <button class="copy-btn" data-copy>Copy</button>
       </div>
-      <p>Under the hood these are <code>POST /v1/agents</code> and <code>POST /v1/agents/{id}/rotate</code>.</p>
+      <p>Under the hood these are <code>POST /v1/agents</code> (principal-authorized) and <code>POST /v1/agents/{id}/rotate</code> — a rotation issues a new keypair and old signatures stop verifying, but mandates stay attached to the agent id.</p>
 
       <h2 id="sign">What gets signed <a class="h-anchor" href="#sign">#</a></h2>
       <p>Each request signs this exact payload with the agent key, as a JWS, and sends it in the <code>X-Passport</code> header. Nonce + timestamp make it single-use (see <a href="protocol.html#replay">replay rules</a>):</p>
@@ -129,33 +136,34 @@ passport agent rotate --agent agt_9f…
       </div>
 
       <h2 id="mcp">MCP server (Claude Code) <a class="h-anchor" href="#mcp">#</a></h2>
-      <p>The agent ships an <strong>MCP server</strong> so Claude Code — or any MCP-capable runtime — can transact with a passport today, no glue code. Register it in your MCP config:</p>
+      <p><code>@writhq/mcp</code> is an <strong>MCP server</strong> so Claude Code — or any MCP-capable runtime — can transact with a passport today, no glue code. Register it in your MCP config (e.g. <code>~/.claude/mcp.json</code>, or a project <code>.mcp.json</code>):</p>
       <div class="code">
         <div class="code-top"><span class="fname">.mcp.json</span><span class="tag">Claude Code</span></div>
         <pre><code>{
   <span class="tok-prop">"mcpServers"</span>: {
-    <span class="tok-prop">"passport"</span>: {
+    <span class="tok-prop">"writ"</span>: {
       <span class="tok-prop">"command"</span>: <span class="tok-str">"npx"</span>,
-      <span class="tok-prop">"args"</span>: [<span class="tok-str">"@passport/agent"</span>, <span class="tok-str">"mcp"</span>],
+      <span class="tok-prop">"args"</span>: [<span class="tok-str">"-y"</span>, <span class="tok-str">"@writhq/mcp"</span>],
       <span class="tok-prop">"env"</span>: {
-        <span class="tok-prop">"PASSPORT_AGENT"</span>:  <span class="tok-str">"agt_9f…"</span>,
-        <span class="tok-prop">"PASSPORT_MANDATE"</span>: <span class="tok-str">"mnd_tr7…"</span>,
-        <span class="tok-prop">"PASSPORT_KEYFILE"</span>: <span class="tok-str">"~/.passport/treasury-bot.key"</span>
+        <span class="tok-prop">"PASSPORT_URL"</span>: <span class="tok-str">"https://passport-production-f136.up.railway.app"</span>,
+        <span class="tok-prop">"PASSPORT_AGENT_HOME"</span>: <span class="tok-str">"/path/to/.passport-agent"</span>
       }
     }
   }
 }</code></pre>
         <button class="copy-btn" data-copy>Copy</button>
       </div>
+      <p>The server holds the agent's local keystore (<code>PASSPORT_AGENT_HOME</code>); register the public key and set the mandate/platform context once (SDK or CLI, above) and every MCP client that launches it shares the identity.</p>
 
       <h2 id="tools">MCP tools <a class="h-anchor" href="#tools">#</a></h2>
-      <p>The server exposes two tools the model can call directly:</p>
+      <p>The server exposes three tools the model can call directly:</p>
       <div class="tbl-scroll">
         <table class="fields">
           <thead><tr><th>Tool</th><th>Args</th><th>What it does</th></tr></thead>
           <tbody>
-            <tr><td>passport_present</td><td><span class="type">action, amount, currency, url?</span></td><td>Signs the assertion, attaches <code>X-Passport</code>, calls the platform (or returns the header), and reports the decision + resolved chain.</td></tr>
-            <tr><td>passport_status</td><td><span class="type">—</span></td><td>Returns the agent's current mandate: scopes, caps, <code>remaining_this_period</code>, expiry, and status — so the model knows what it may do before trying.</td></tr>
+            <tr><td>passport_present</td><td><span class="type">action, amount, currency, url?</span></td><td>Signs the assertion, attaches <code>X-Passport</code>, calls the platform (or returns the header), and reports the decision + resolved chain. Amount in <strong>minor</strong> units.</td></tr>
+            <tr><td>passport_status</td><td><span class="type">—</span></td><td>Returns the agent's identity and mandate context: registered <code>agt_</code> id, configured mandate/platform, and whether the passport is reachable — so the model knows what it may do before trying.</td></tr>
+            <tr><td>passport_refill_demo</td><td><span class="type">amount</span></td><td>Refills the Northbank Sandbox with a signed assertion (amount in <strong>dollars</strong>). Demonstrates ALLOW and the per-tx / period / revoked DENYs end-to-end.</td></tr>
           </tbody>
         </table>
       </div>
@@ -176,18 +184,20 @@ passport agent rotate --agent agt_9f…
       </div>
 
       <h2 id="cli">CLI reference <a class="h-anchor" href="#cli">#</a></h2>
+      <p>From a repo checkout: <code>npm run cli -w @passport/agent -- &lt;command&gt;</code> (set <code>PASSPORT_AGENT_HOME</code> so every call shares one keystore).</p>
       <div class="tbl-scroll">
         <table class="fields">
           <thead><tr><th>Command</th><th>Description</th></tr></thead>
           <tbody>
-            <tr><td>passport agent init</td><td>Generate a keypair and register the agent public key.</td></tr>
-            <tr><td>passport agent rotate</td><td>Rotate the agent keypair.</td></tr>
-            <tr><td>passport status</td><td>Show the active mandate, caps, and remaining period budget.</td></tr>
-            <tr><td>passport present</td><td>Sign an assertion and call the platform. Flags: <code>--action --amount --currency --url</code>.</td></tr>
-            <tr><td>passport mcp</td><td>Run the MCP server over stdio for Claude Code.</td></tr>
+            <tr><td>init</td><td>Generate the local Ed25519 keypair and print the public JWK.</td></tr>
+            <tr><td>register --principal-secret prn_sk_…</td><td>Register the public key under a principal → <code>agt_…</code>.</td></tr>
+            <tr><td>use --mandate mnd_… --platform plt_…</td><td>Pin the mandate + platform context for presents.</td></tr>
+            <tr><td>status</td><td>Show the agent id, mandate context, and passport reachability.</td></tr>
+            <tr><td>refill --amount 500</td><td>Sign an assertion and present it to the Northbank refill endpoint (amount in dollars).</td></tr>
           </tbody>
         </table>
       </div>
+      <p>The MCP server itself is <code>npx @writhq/mcp</code> — see above.</p>
 
       <div class="pager">
         <a class="prev" href="platforms.html"><span class="pk">← Back</span><span class="pt">For platforms</span></a>

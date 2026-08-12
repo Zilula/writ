@@ -112,13 +112,12 @@
         <p class="sdesc">One command runs the entire storyline headlessly against the deployed services — it's the acceptance test, and it exits non-zero if anything fails.</p>
         <div class="code">
           <div class="code-top"><span class="fname">terminal</span><span class="tag">against prod</span></div>
-          <pre><code>git clone https://github.com/Zilula/writ <span class="tok-com"># repo publishing — see note</span>
-cd writ &amp;&amp; npm install
+          <pre><code>npx @writhq/demo
+<span class="tok-com"># → Result: 11 passed of 11</span>
 
-PASSPORT_URL=https://passport-production-f136.up.railway.app \
-NORTHBANK_URL=https://northbank-production.up.railway.app \
-npm run demo
-<span class="tok-com"># → Result: 11 passed of 11</span></code></pre>
+<span class="tok-com"># or from source:</span>
+git clone https://github.com/Zilula/writ
+cd writ &amp;&amp; npm install &amp;&amp; npm run demo</code></pre>
           <button class="copy-btn" data-copy>Copy</button>
         </div>
         <p class="tagline">Self-contained: it creates its own principal, agent and mandate each run.</p>
@@ -143,9 +142,9 @@ npm run cli -w @passport/agent -- refill --amount 2000   <span class="tok-com">#
     </div>
 
     <p class="lede" style="margin-top:22px; max-width:74ch; font-size:13.5px; color:var(--muted)">
-      Note: the public repository at <span class="mono">github.com/Zilula/writ</span> is being published; if the clone
-      isn't live yet, step 1 still works with nothing installed. The one-command <span class="mono">npx</span> demo returns
-      once the <span class="mono">@writ</span> package is on npm.
+      Everything above is live: the public repository at <span class="mono">github.com/Zilula/writ</span>, the
+      <span class="mono">@writhq</span> packages on npm (<span class="mono">sdk</span> · <span class="mono">verify</span> ·
+      <span class="mono">mcp</span> · <span class="mono">demo</span>), and both sandbox services. Step 1 works with nothing installed.
     </p>
   </div>
 </section>

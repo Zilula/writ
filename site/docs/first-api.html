@@ -1,0 +1,219 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playbook: onboard your first API — Writ docs</title>
+<meta name="description" content="Step-by-step playbook: take one endpoint from blocking agent traffic to verifying it — platform record, requireKYA middleware, test agent, countersigning, and a production checklist. About 30 minutes.">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="docs.css">
+
+<header class="nav docs-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="../index.html" aria-label="Writ home">
+      <svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" rx="6" stroke="#34cf9a" stroke-width="1.5"/>
+        <circle cx="13" cy="11" r="5.4" stroke="#34cf9a" stroke-width="1.4"/>
+        <path d="M10.4 11.1l1.9 1.9 3.4-3.9" stroke="#59e3b3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span><b>Writ</b></span><span class="kya">DOCS</span>
+    </a>
+    <nav class="nav-links" id="navlinks">
+      <a href="quickstart.html">Quickstart</a>
+      <a href="first-api.html">Playbook</a>
+      <a href="platforms.html">Platforms</a>
+      <a href="agents.html">Agents</a>
+      <a href="protocol.html">Protocol</a>
+      <span class="badge-alpha">Alpha v0.1</span>
+    </nav>
+    <button class="nav-toggle" id="navtoggle" aria-label="Toggle menu" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M2 5h14M2 9h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="docs-shell">
+  <button class="side-toggle" id="sidetoggle">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    On this page
+  </button>
+  <aside class="side" id="side">
+    <div class="grp">
+      <h6>Docs</h6>
+      <ul>
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="quickstart.html">Quickstart</a></li>
+        <li><a href="first-api.html" class="active">Playbook: first API</a></li>
+        <li><a href="platforms.html">For platforms</a></li>
+        <li><a href="agents.html">For agents</a></li>
+        <li><a href="protocol.html">Protocol spec</a></li>
+      </ul>
+    </div>
+    <div class="grp">
+      <h6>On this page</h6>
+      <ul>
+        <li><a href="#end-state" class="sub">0 · See the end state</a></li>
+        <li><a href="#platform-record" class="sub">1 · Platform record + key</a></li>
+        <li><a href="#guard" class="sub">2 · Guard the route</a></li>
+        <li><a href="#block" class="sub">3 · Confirm the block</a></li>
+        <li><a href="#chain" class="sub">4 · Full chain, test agent</a></li>
+        <li><a href="#countersign" class="sub">5 · Countersign + audit</a></li>
+        <li><a href="#checklist" class="sub">6 · Production checklist</a></li>
+        <li><a href="#second" class="sub">What to integrate second</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="crumbs"><a href="../index.html">Home</a><span class="sep">/</span><a href="index.html">Docs</a><span class="sep">/</span>Playbook</div>
+    <h1>Onboard your first API</h1>
+    <p class="subtitle">Take one endpoint from "blocks agent traffic" to "verifies it" — a guarded route, a test agent making signed calls, caps enforced at the boundary, and an audit log of every decision. Budget about 30 minutes.</p>
+
+    <div class="prose">
+      <p>Pick <strong>one route</strong> to start — the one where agent traffic already shows up and gets rejected. The refill/deposit primitive is the sweet spot: account top-ups, API-credit refills, ad-budget top-ups, order placement. Nothing here moves real money: KYC is a sandbox stub and the sanctions screen is a stub.</p>
+
+      <figure class="diagram">
+        <img src="../assets/diagrams/onboarding-funnel.svg" alt="Funnel: an anonymous agent with no X-Passport header gets a structured 403 with an onboarding URL; the principal onboards through KYC, a mandate is issued, and the agent returns as a verified buyer with co-signed receipts." loading="lazy">
+        <figcaption>The end state: your 403s convert into verified, mandate-scoped buyers.</figcaption>
+      </figure>
+
+      <h2 id="end-state">Step 0 — See the end state <a class="h-anchor" href="#end-state">#</a></h2>
+      <p><em>2 minutes, nothing to install.</em> Northbank is a live demo brokerage whose <code>/api/refill</code> is guarded by the exact middleware you're about to add. Hit it anonymously and watch it fail closed:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span><span class="tag">live sandbox</span></div>
+        <pre><code>curl -i -X POST https://northbank-production.up.railway.app/api/refill \
+  -d '{"amount_minor":50000}'
+
+<span class="tok-com"># → HTTP/2 403</span>
+<span class="tok-com"># {"error":"KYA required","reason":"missing_passport",</span>
+<span class="tok-com">#  "onboarding_url":"https://passport-production-f136.up.railway.app/onboarding"}</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>That 403 — with an onboarding link instead of a dead end — is what your unguarded route is missing today.</p>
+
+      <h2 id="platform-record">Step 1 — Get your platform record and API key <a class="h-anchor" href="#platform-record">#</a></h2>
+      <p><em>5 minutes.</em> Your platform is a <code>plt_</code> record on the passport plus an API key that authenticates your server-to-server calls to <code>/v1/verify</code>.</p>
+      <p><strong>Against the hosted alpha:</strong> platform registration is operator-gated — reach out and we provision <code>plt_yourname</code> + key same-day.</p>
+      <p><strong>Self-serve, locally:</strong> run the whole stack on your machine and provision yourself:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>git clone https://github.com/Zilula/writ &amp;&amp; cd writ &amp;&amp; npm install
+npm run dev        <span class="tok-com"># passport :3000 · northbank :3100</span>
+
+<span class="tok-com"># register your platform (dev admin token; override with PASSPORT_ADMIN_TOKEN)</span>
+curl -s -X POST http://localhost:3000/v1/platforms \
+  -H "authorization: Bearer dev_admin_token" \
+  -H "content-type: application/json" \
+  -d '{"name":"My Platform"}'
+<span class="tok-com"># → {"id":"plt_…","api_key":"plt_sk_plt_…","created":true}</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <div class="note">
+        <span class="nk">Key hygiene</span>
+        <p>Keep the key in your secret store — the passport keeps only a scrypt hash at rest.</p>
+      </div>
+
+      <h2 id="guard">Step 2 — Guard the route <a class="h-anchor" href="#guard">#</a></h2>
+      <p><em>10 minutes.</em> Install the middleware and set two env vars in your service:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>npm i @writhq/verify
+
+<span class="tok-com"># env</span>
+PASSPORT_URL=http://localhost:3000        <span class="tok-com"># or the hosted passport URL</span>
+PLATFORM_API_KEY=plt_sk_…</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Then wrap the route. Hono shown; <code>requireKYAExpress</code> is the Express twin, and <code>evaluateRequest</code> / <code>KYAClient</code> cover everything else:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">server.ts · Hono</span><span class="tag">@writhq/verify</span></div>
+        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">requireKYA</span> } <span class="tok-kw">from</span> <span class="tok-str">"@writhq/verify"</span>;
+
+app.<span class="tok-fn">post</span>(
+  <span class="tok-str">"/api/refill"</span>,
+  <span class="tok-fn">requireKYA</span>({
+    <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span>,
+    <span class="tok-com">// bind the REAL amount (minor units) — caps are enforced against this</span>
+    <span class="tok-prop">amount</span>: <span class="tok-kw">async</span> (c) => {
+      <span class="tok-kw">const</span> body = <span class="tok-kw">await</span> c.req.<span class="tok-fn">json</span>().<span class="tok-fn">catch</span>(() => ({}));
+      <span class="tok-kw">return</span> <span class="tok-fn">Number</span>(body.amount_minor ?? <span class="tok-num">0</span>);
+    },
+  }),
+  <span class="tok-kw">async</span> (c) => {
+    <span class="tok-kw">const</span> kya = c.<span class="tok-fn">get</span>(<span class="tok-str">"kya"</span>);   <span class="tok-com">// decision, chain, verification_id, receipt</span>
+    <span class="tok-kw">await</span> accounts.<span class="tok-fn">refill</span>(<span class="tok-com">/* … */</span>); <span class="tok-com">// your existing logic, unchanged</span>
+    <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ <span class="tok-prop">ok</span>: <span class="tok-num">true</span>, <span class="tok-prop">principal</span>: kya.chain.principal });
+  }
+);</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>The middleware <strong>fails closed</strong>: missing header, deny, or an unreachable passport all block the request before your handler runs.</p>
+
+      <h2 id="block">Step 3 — Confirm the block <a class="h-anchor" href="#block">#</a></h2>
+      <p><em>2 minutes.</em></p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>curl -i -X POST http://localhost:4000/api/refill -d '{"amount_minor":50000}'
+<span class="tok-com"># → 403 {"error":"KYA required","reason":"missing_passport","onboarding_url":"…"}</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Set <code>onboardingUrl</code> in the middleware options to your co-branded flow when you have one — the funnel is <code>anonymous → 403 → onboard → mandate → verified buyer</code>.</p>
+
+      <h2 id="chain">Step 4 — Run the full chain with a test agent <a class="h-anchor" href="#chain">#</a></h2>
+      <p><em>8 minutes.</em> Provision a principal, agent, and mandate, then present signed assertions at your route. From the repo checkout:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>export PASSPORT_AGENT_HOME="$PWD/.passport-agent"   <span class="tok-com"># one keystore for every call</span>
+
+<span class="tok-com"># principal (sandbox KYC → verified) + agent + mandate in one shot:</span>
+npm run seed</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Point the agent at <strong>your</strong> platform (the seeded default is Northbank). The mandate's scope must name your <code>plt_</code> id, and the <code>refill</code> command presents to <code>{--url}/api/refill</code>:</p>
+      <div class="code">
+        <div class="code-top"><span class="fname">terminal</span></div>
+        <pre><code>npm run cli -w @passport/agent -- use --mandate mnd_… --platform plt_…
+npm run cli -w @passport/agent -- refill --amount 500  --url http://localhost:4000   <span class="tok-com"># → allow</span>
+npm run cli -w @passport/agent -- refill --amount 2000 --url http://localhost:4000   <span class="tok-com"># → deny · per_tx_cap</span></code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>If your route isn't <code>/api/refill</code>, present from code instead — <a href="agents.html#sdk"><code>@writhq/sdk</code></a>'s <code>PassportAgent.load(…)</code> then <code>agent.present(url, { action, amount })</code> hits any endpoint — or drive it from Claude Code with <a href="agents.html#mcp"><code>npx @writhq/mcp</code></a>. Then revoke the mandate (<code>POST /v1/mandates/{id}/revoke</code>, or one click in the principal dashboard) and watch the next present deny with <code>mandate_revoked</code> within seconds — revocation is a live check, not a cached one.</p>
+      <div class="note">
+        <span class="nk">Exit criteria</span>
+        <p>You have seen <code>allow</code>, <code>per_tx_cap</code>, and <code>mandate_revoked</code> at your own route, and each response carried the resolved chain + a signed receipt.</p>
+      </div>
+
+      <h2 id="countersign">Step 5 — Countersign and audit <a class="h-anchor" href="#countersign">#</a></h2>
+      <p><em>3 minutes.</em> After your handler executes the action, countersign the verification — a record signed by both sides is nearly incontestable:</p>
+      <div class="endpoint"><span class="verb post">POST</span><span class="path">/v1/verifications/{id}/countersign</span></div>
+      <div class="code">
+        <div class="code-top"><span class="fname">request body</span></div>
+        <pre><code>{ <span class="tok-prop">"outcome"</span>: <span class="tok-str">"executed"</span>, <span class="tok-prop">"platform_ref"</span>: <span class="tok-str">"txn_…"</span>, <span class="tok-prop">"platform_sig"</span>: <span class="tok-str">"&lt;JWS by your platform key&gt;"</span> }</code></pre>
+        <button class="copy-btn" data-copy>Copy</button>
+      </div>
+      <p>Export the decision log any time for reconciliation or compliance review — every decision is an immutable, signed <code>vrf_</code> record:</p>
+      <div class="endpoint"><span class="verb get">GET</span><span class="path">/v1/verifications?since=&amp;platform_id=</span></div>
+      <p>The platform dashboard (<code>/platform</code> on the passport) renders the same log with co-signature status and one-click JSON export.</p>
+
+      <h2 id="checklist">Step 6 — Production checklist <a class="h-anchor" href="#checklist">#</a></h2>
+      <ul>
+        <li><strong>Caps make sense.</strong> Per-tx and period caps agreed with your principals — start narrow; widening a mandate is easy, clawing back is not.</li>
+        <li><strong>Amount binding is real.</strong> The <code>amount</code> resolver reads what your ledger will actually move, not a client-declared field elsewhere in the body.</li>
+        <li><strong>Fail-closed verified.</strong> Kill <code>PASSPORT_URL</code> in staging and confirm the route blocks instead of admitting.</li>
+        <li><strong>Receipts verified.</strong> Check the receipt JWS against the issuer JWKS: <code>GET /v1/issuer/jwks</code> (Ed25519).</li>
+        <li><strong>Countersigning wired</strong> into the post-execute path, not best-effort.</li>
+        <li><strong>Deny monitoring.</strong> Alert on spikes of <code>replay</code> / <code>unknown_agent</code> (probing) and on <code>per_tx_cap</code> bursts (an agent mis-sized for its mandate).</li>
+        <li><strong>Onboarding URL</strong> points somewhere real, so blocked traffic converts.</li>
+        <li><strong>Key hygiene.</strong> Platform API key in a secret store; rotation path tested (<code>POST /v1/agents/{id}/rotate</code> for agent keys; re-registering your platform re-issues its key).</li>
+      </ul>
+
+      <h2 id="second">What to integrate second <a class="h-anchor" href="#second">#</a></h2>
+      <p>More actions on the same platform record — each is one more <code>requireKYA({ action })</code> line and one more scope in the mandate schema: <code>order.place</code>, <code>subscription.create</code>, <code>credits.refill</code>. The chain, caps, revocation, and audit come along for free.</p>
+
+      <div class="pager">
+        <a class="prev" href="quickstart.html"><span class="pk">← Back</span><span class="pt">Quickstart</span></a>
+        <a class="next" href="platforms.html"><span class="pk">Next →</span><span class="pt">For platforms</span></a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="../site.js"></script>
+<script src="docs.js"></script>

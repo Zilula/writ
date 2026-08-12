@@ -4,7 +4,7 @@ import { formatMinor, toMinor } from '@passport/core';
 import { PassportAgent } from './index.js';
 
 const program = new Command();
-program.name('passport-agent').description('Onbehalf — agent SDK CLI').version('0.1.0');
+program.name('passport-agent').description('Writ — agent SDK CLI').version('0.1.0');
 
 function passportUrl(opts: { passport?: string }): string {
   return opts.passport ?? process.env.PASSPORT_URL ?? 'http://localhost:3000';

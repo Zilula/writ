@@ -1,4 +1,4 @@
-# @writ/mcp
+# @writhq/mcp
 
 **Writ — KYA (Know Your Agent). A verifiable agent passport, over MCP.**
 
@@ -8,7 +8,7 @@ agent's local keypair and exposes tools to check status and present signed
 `X-Passport` assertions for real economic actions.
 
 ```bash
-npx @writ/mcp
+npx @writhq/mcp
 ```
 
 ## Tools
@@ -28,7 +28,7 @@ Add to your MCP config (e.g. `~/.claude/mcp.json`, or a project `.mcp.json`):
   "mcpServers": {
     "writ": {
       "command": "npx",
-      "args": ["-y", "@writ/mcp"],
+      "args": ["-y", "@writhq/mcp"],
       "env": {
         "PASSPORT_URL": "http://localhost:3000",
         "NORTHBANK_URL": "http://localhost:3100"
@@ -45,7 +45,7 @@ Any stdio MCP client can launch it:
 ```json
 {
   "command": "npx",
-  "args": ["-y", "@writ/mcp"],
+  "args": ["-y", "@writhq/mcp"],
   "env": { "PASSPORT_URL": "https://passport-production-f136.up.railway.app" }
 }
 ```
@@ -62,7 +62,7 @@ Any stdio MCP client can launch it:
 
 The agent needs a **registered identity** and a **mandate** first. Either:
 
-- run [`@writ/sdk`](https://www.npmjs.com/package/@writ/sdk) /
+- run [`@writhq/sdk`](https://www.npmjs.com/package/@writhq/sdk) /
   `passport-agent` CLI to create the keypair, have a principal register the
   public key, and set the mandate/platform context; **or**
 - run the repo's `npm run seed`, which provisions a KYC'd principal, registers
@@ -70,10 +70,10 @@ The agent needs a **registered identity** and a **mandate** first. Either:
 
 Then `passport_status` will show `registered: true` and
 `passport_refill_demo` will run the full ALLOW/DENY flow. The keystore is shared
-with `@writ/sdk` (same `PASSPORT_AGENT_HOME`), so seeding once wires both.
+with `@writhq/sdk` (same `PASSPORT_AGENT_HOME`), so seeding once wires both.
 
 To see the entire flow end to end without any setup, run
-[`npx @writ/demo`](https://www.npmjs.com/package/@writ/demo) against the live
+[`npx @writhq/demo`](https://www.npmjs.com/package/@writhq/demo) against the live
 sandbox.
 
 Live sandbox: <https://agent-passport-5y8.pages.dev> · Home (soon): writhq.com

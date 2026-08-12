@@ -1,5 +1,5 @@
 {
-  "name": "@writ/verify",
+  "name": "@writhq/verify",
   "version": "0.1.0",
   "description": "Writ platform middleware — requireKYA() for Hono / Express / Next, plus a Verify API client. ~10 lines to gate an endpoint on a verified agent passport. Fails closed.",
   "license": "MIT",

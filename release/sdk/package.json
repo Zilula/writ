@@ -1,5 +1,5 @@
 {
-  "name": "@writ/sdk",
+  "name": "@writhq/sdk",
   "version": "0.1.0",
   "description": "Writ agent SDK — Ed25519 keypair management, mandate-scoped assertion signing, and the X-Passport header for verified agent actions. Give your agents authority they can prove.",
   "license": "MIT",

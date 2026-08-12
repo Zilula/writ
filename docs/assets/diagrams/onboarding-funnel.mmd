@@ -1,0 +1,15 @@
+flowchart LR
+    ANON["Anonymous agent<br/><small>no X-Passport header</small>"]
+    BLOCK["403 · kya_required<br/><small>structured block +<br/>onboarding_url</small>"]
+    ONB["Principal onboards<br/><small>KYC → prn_ ·<br/>registers agent → agt_</small>"]
+    MAND["Mandate issued<br/><small>scope + caps + expiry<br/>→ mnd_</small>"]
+    BUYER["Verified buyer<br/><small>signed calls · allow ·<br/>receipts co-signed</small>"]
+
+    ANON --> BLOCK
+    BLOCK --> ONB
+    ONB --> MAND
+    MAND --> BUYER
+
+    style ANON stroke:#e6893c
+    style BLOCK stroke:#e6a63c
+    style BUYER stroke:#34cf9a,stroke-width:2px

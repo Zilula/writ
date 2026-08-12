@@ -1,0 +1,26 @@
+flowchart TD
+    IN["POST /v1/verify<br/><small>assertion + platform context</small>"] --> C1
+
+    C1{"1 · agent signature<br/>verifies?"} -->|no| D1["deny · unknown_agent"]
+    C1 -->|yes| C2{"2 · fresh?<br/><small>ts ±120s · nonce unused</small>"}
+    C2 -->|no| D2["deny · replay"]
+    C2 -->|yes| C3{"3 · mandate live?<br/><small>active · not expired · not revoked</small>"}
+    C3 -->|no| D3["deny · mandate_revoked / expired"]
+    C3 -->|yes| C4{"4 · in scope?<br/><small>action · platform · currency</small>"}
+    C4 -->|no| D4["deny · out_of_scope"]
+    C4 -->|yes| C5{"5 · under caps?<br/><small>per-tx · cumulative period</small>"}
+    C5 -->|no| D5["deny · per_tx_cap / period_cap"]
+    C5 -->|yes| C6{"6 · principal KYC<br/>current?"}
+    C6 -->|no| D6["deny · kyc_lapsed"]
+    C6 -->|yes| C7{"7 · sanctions<br/>clear?"}
+    C7 -->|no| D7["deny · sanctions_hit"]
+    C7 -->|yes| OK["ALLOW<br/><small>resolved chain + signed receipt · vrf_</small>"]
+
+    style OK stroke:#34cf9a,stroke-width:2px
+    style D1 stroke:#e6893c,color:#e6a63c
+    style D2 stroke:#e6893c,color:#e6a63c
+    style D3 stroke:#e6893c,color:#e6a63c
+    style D4 stroke:#e6893c,color:#e6a63c
+    style D5 stroke:#e6893c,color:#e6a63c
+    style D6 stroke:#e6893c,color:#e6a63c
+    style D7 stroke:#e6893c,color:#e6a63c

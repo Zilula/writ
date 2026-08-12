@@ -1,4 +1,4 @@
-# @writ/sdk
+# @writhq/sdk
 
 **Writ — KYA (Know Your Agent). Give your agents authority they can prove.**
 
@@ -13,14 +13,14 @@ action  ← agent      (this keypair)
         ← liability
 ```
 
-The platform side is [`@writ/verify`](https://www.npmjs.com/package/@writ/verify).
+The platform side is [`@writhq/verify`](https://www.npmjs.com/package/@writhq/verify).
 Drive the whole flow in one command with
-[`npx @writ/demo`](https://www.npmjs.com/package/@writ/demo).
+[`npx @writhq/demo`](https://www.npmjs.com/package/@writhq/demo).
 
 ## Install
 
 ```bash
-npm install @writ/sdk
+npm install @writhq/sdk
 ```
 
 Requires Node 20+. ESM only.
@@ -31,7 +31,7 @@ An agent generates a keypair locally, the **principal** registers its public key
 (dashboard or their own backend), then the agent signs and presents assertions.
 
 ```ts
-import { PassportAgent } from '@writ/sdk';
+import { PassportAgent } from '@writhq/sdk';
 
 // Loads (or creates on first run) the agent's local keypair under
 // $PASSPORT_AGENT_HOME (default ./.passport-agent). PASSPORT_URL defaults to
@@ -75,10 +75,10 @@ await fetch('https://platform.example.com/api/refill', {
 ## Low-level primitives
 
 The core cryptography is re-exported for direct use (e.g. building your own
-onboarding or a headless test — this is exactly what `@writ/demo` does):
+onboarding or a headless test — this is exactly what `@writhq/demo` does):
 
 ```ts
-import { generateKeypair, publicFromPrivate, buildAssertion, verifyAssertion, toMinor, formatMinor } from '@writ/sdk';
+import { generateKeypair, publicFromPrivate, buildAssertion, verifyAssertion, toMinor, formatMinor } from '@writhq/sdk';
 
 const { publicJwk, privateJwk } = await generateKeypair(); // Ed25519 JWKs
 toMinor('$1,000');       // 100000

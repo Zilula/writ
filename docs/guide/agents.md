@@ -13,40 +13,48 @@ An **agent** (`agt_…`) is an Ed25519 keypair plus self-declared runtime metada
 The SDK holds the keypair, signs assertions, and attaches headers.
 
 ```bash
-npm i @passport/agent
+npm i @writhq/sdk
 ```
 
 ```ts
-import { Passport } from "@passport/agent";
+import { PassportAgent } from "@writhq/sdk";
 
-const passport = await Passport.load({
-  agent: "agt_9f…",
-  keyFile: "~/.passport/treasury-bot.key", // Ed25519 private key
-  mandate: "mnd_tr7…",
+// Loads (or creates) the local Ed25519 keystore — .passport-agent/, or
+// wherever PASSPORT_AGENT_HOME points.
+const agent = await PassportAgent.load({
+  passportUrl: "https://passport-production-f136.up.railway.app",
+  name: "treasury-bot",
+  runtime: "claude-code",
 });
 
-// signs the assertion & calls the platform for you
-const res = await passport.request("https://northbank.sandbox/v1/account/refill", {
-  action: "account.refill",
-  amount: 50000, currency: "USD",
-  body: { amount: 50000, currency: "USD" },
-});
-// res.ok === true · res.passport.decision === "allow"
+// One-time: hand agent.publicJwk to your principal to register (→ agt_…),
+// then pin the identity and grant:
+agent.setAgentId("agt_9f…");
+agent.setContext({ mandate: "mnd_tr7…", platform: "plt_northbank" });
+
+// Every call after that: signs the assertion & presents X-Passport for you
+const res = await agent.present(
+  "https://northbank-production.up.railway.app/api/refill",
+  { action: "account.refill", amount: 50000, currency: "USD" } // minor units
+);
+// res.status === 200 · res.body carries the decision, chain, and receipt
 ```
 
 ## Register & rotate
 
-Register the public key once; rotate it any time without re-issuing mandates.
+Register the public key once; rotate it any time without re-issuing mandates. Registration is **principal-authorized** — the principal (or their dashboard) registers your public key under their account. From a repo checkout the CLI wraps it:
 
 ```bash
-passport agent init --name treasury-bot --runtime claude-code
-# generates a keypair, registers the public key → agt_9f…
+export PASSPORT_AGENT_HOME="$PWD/.passport-agent"   # pin the keystore
 
-passport agent rotate --agent agt_9f…
-# issues a new keypair; old signatures stop verifying
+npm run cli -w @passport/agent -- init
+# generates the local keypair, prints the public JWK
+
+npm run cli -w @passport/agent -- register --principal-secret prn_sk_…
+# principal registers the public key → agt_9f…
 ```
 
-Under the hood these are `POST /v1/agents` and `POST /v1/agents/{id}/rotate`.
+Under the hood these are `POST /v1/agents` (principal-authorized) and `POST /v1/agents/{id}/rotate` — a rotation issues a new keypair and old signatures stop verifying, but mandates stay attached to the agent id.
 
 ## What gets signed
 
@@ -66,32 +74,34 @@ Each request signs this exact payload with the agent key, as a JWS, and sends it
 
 ## MCP server (Claude Code)
 
-The agent ships an **MCP server** so Claude Code — or any MCP-capable runtime — can transact with a passport today, no glue code. Register it in your MCP config:
+`@writhq/mcp` is an **MCP server** so Claude Code — or any MCP-capable runtime — can transact with a passport today, no glue code. Register it in your MCP config (e.g. `~/.claude/mcp.json`, or a project `.mcp.json`):
 
 ```json
 {
   "mcpServers": {
-    "passport": {
+    "writ": {
       "command": "npx",
-      "args": ["@passport/agent", "mcp"],
+      "args": ["-y", "@writhq/mcp"],
       "env": {
-        "PASSPORT_AGENT":  "agt_9f…",
-        "PASSPORT_MANDATE": "mnd_tr7…",
-        "PASSPORT_KEYFILE": "~/.passport/treasury-bot.key"
+        "PASSPORT_URL": "https://passport-production-f136.up.railway.app",
+        "PASSPORT_AGENT_HOME": "/path/to/.passport-agent"
       }
     }
   }
 }
 ```
 
+The server holds the agent's local keystore (`PASSPORT_AGENT_HOME`); register the public key and set the mandate/platform context once (SDK or CLI, above) and every MCP client that launches it shares the identity.
+
 ## MCP tools
 
-The server exposes two tools the model can call directly:
+The server exposes three tools the model can call directly:
 
 | Tool | Args | What it does |
 |---|---|---|
-| `passport_present` | `action, amount, currency, url?` | Signs the assertion, attaches `X-Passport`, calls the platform (or returns the header), and reports the decision + resolved chain. |
-| `passport_status` | — | Returns the agent's current mandate: scopes, caps, `remaining_this_period`, expiry, and status — so the model knows what it may do before trying. |
+| `passport_present` | `action, amount, currency, url?` | Signs the assertion, attaches `X-Passport`, calls the platform (or returns the header), and reports the decision + resolved chain. Amount in **minor** units. |
+| `passport_status` | — | Returns the agent's identity and mandate context: registered `agt_` id, configured mandate/platform, and whether the passport is reachable — so the model knows what it may do before trying. |
+| `passport_refill_demo` | `amount` | Refills the Northbank Sandbox with a signed assertion (amount in **dollars**). Demonstrates ALLOW and the per-tx / period / revoked DENYs end-to-end. |
 
 ```js
 passport_present({ action: "account.refill", amount: 50000, currency: "USD" })
@@ -107,13 +117,17 @@ passport_present({ action: "account.refill", amount: 50000, currency: "USD" })
 
 ## CLI reference
 
+From a repo checkout: `npm run cli -w @passport/agent -- <command>` (set `PASSPORT_AGENT_HOME` so every call shares one keystore).
+
 | Command | Description |
 |---|---|
-| `passport agent init` | Generate a keypair and register the agent public key. |
-| `passport agent rotate` | Rotate the agent keypair. |
-| `passport status` | Show the active mandate, caps, and remaining period budget. |
-| `passport present` | Sign an assertion and call the platform. Flags: `--action --amount --currency --url`. |
-| `passport mcp` | Run the MCP server over stdio for Claude Code. |
+| `init` | Generate the local Ed25519 keypair and print the public JWK. |
+| `register --principal-secret prn_sk_…` | Register the public key under a principal → `agt_…`. |
+| `use --mandate mnd_… --platform plt_…` | Pin the mandate + platform context for presents. |
+| `status` | Show the agent id, mandate context, and passport reachability. |
+| `refill --amount 500` | Sign an assertion and present it to the Northbank refill endpoint (amount in dollars). |
+
+The MCP server itself is `npx @writhq/mcp` — see above.
 
 ---
 

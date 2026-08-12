@@ -17,6 +17,7 @@
     </a>
     <nav class="nav-links" id="navlinks">
       <a href="quickstart.html">Quickstart</a>
+      <a href="first-api.html">Playbook</a>
       <a href="platforms.html">Platforms</a>
       <a href="agents.html">Agents</a>
       <a href="protocol.html">Protocol</a>
@@ -40,6 +41,7 @@
       <ul>
         <li><a href="index.html">Overview</a></li>
         <li><a href="quickstart.html" class="active">Quickstart</a></li>
+        <li><a href="first-api.html">Playbook: first API</a></li>
         <li><a href="platforms.html">For platforms</a></li>
         <li><a href="agents.html">For agents</a></li>
         <li><a href="protocol.html">Protocol spec</a></li>
@@ -101,22 +103,20 @@ curl -s https://northbank-production.up.railway.app/api/account
       </div>
 
       <h2 id="loop">Run the full loop against production <a class="h-anchor" href="#loop">#</a></h2>
-      <p>The signed <em>ALLOW / DENY</em> path needs the agent SDK to sign Ed25519 assertions, so this step uses the repo. One command runs the entire SPEC §6 storyline headlessly against the deployed services and prints a colored transcript — it is the acceptance test, and it exits non-zero if any expectation fails:</p>
+      <p>The signed <em>ALLOW / DENY</em> path needs the agent SDK to sign Ed25519 assertions. One command runs the entire SPEC §6 storyline headlessly against the deployed services and prints a colored transcript — it is the acceptance test, and it exits non-zero if any expectation fails:</p>
       <div class="code">
         <div class="code-top"><span class="fname">terminal</span><span class="tag">against prod</span></div>
-        <pre><code>git clone &lt;REPO_URL&gt;      <span class="tok-com"># see note — public repo pending</span>
-cd writ
-npm install
+        <pre><code>npx @writhq/demo         <span class="tok-com"># onboard → mandate → allow → replay-block → cap-deny → revoke → 403</span>
+<span class="tok-com"># → Result: 11 passed of 11</span>
 
-PASSPORT_URL=https://passport-production-f136.up.railway.app \
-NORTHBANK_URL=https://northbank-production.up.railway.app \
-npm run demo             <span class="tok-com"># onboard → mandate → allow → replay-block → cap-deny → revoke → 403</span>
-<span class="tok-com"># → Result: 11 passed of 11</span></code></pre>
+<span class="tok-com"># or from source:</span>
+git clone https://github.com/Zilula/writ
+cd writ &amp;&amp; npm install &amp;&amp; npm run demo</code></pre>
         <button class="copy-btn" data-copy>Copy</button>
       </div>
-      <div class="note amber">
-        <span class="nk">Public repo pending</span>
-        <p>The source is not yet published to a public host, so <code>git clone</code> above is a placeholder until the operator ships the repo. Everything under <a href="#poke">Poke the live sandbox</a> works today with nothing installed.</p>
+      <div class="note">
+        <span class="nk">No repo needed for the anonymous path</span>
+        <p>Everything under <a href="#poke">Poke the live sandbox</a> works with nothing installed. The signed path needs the SDK because assertions are Ed25519-signed locally.</p>
       </div>
 
       <h2 id="local">Drive it by hand, locally <a class="h-anchor" href="#local">#</a></h2>

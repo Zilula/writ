@@ -29,7 +29,7 @@ export function page(balanceMinor: number): string {
     <div class="card">
       <div class="lbl">Trading account balance</div>
       <div class="bal" id="bal">${formatMinor(balanceMinor)}</div>
-      <div class="acct">acct ••••4021 · USD · <span class="dot"></span>gated by Onbehalf (KYA)</div>
+      <div class="acct">acct ••••4021 · USD · <span class="dot"></span>gated by Writ (KYA)</div>
       <div class="note">
         This account&apos;s <span class="kbd">POST /api/refill</span> is protected by the real
         <span class="kbd">requireKYA()</span> middleware. Anonymous or over-cap agent traffic is blocked

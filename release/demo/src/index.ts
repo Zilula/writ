@@ -1,10 +1,10 @@
 /**
- * @writ/demo — the Writ end-to-end demo & acceptance CLI.
+ * @writhq/demo — the Writ end-to-end demo & acceptance CLI.
  *
- *   npx @writ/demo              run the full KYA flow against the live sandbox
- *   npx @writ/demo live         (explicit) same as the default
- *   npx @writ/demo local        spin up both services from a repo checkout, run
- *   npx @writ/demo --json       machine-readable output
+ *   npx @writhq/demo              run the full KYA flow against the live sandbox
+ *   npx @writhq/demo live         (explicit) same as the default
+ *   npx @writhq/demo local        spin up both services from a repo checkout, run
+ *   npx @writhq/demo --json       machine-readable output
  *
  * The flow acts as BOTH the principal (onboard + sandbox KYC + register agent +
  * issue/revoke mandate) and the agent (sign assertions), driving real HTTP
@@ -369,9 +369,9 @@ async function runLocal(opts: Options): Promise<number> {
       console.error('  not part of this package. Options:\n');
       console.error('    • clone the repo and run from inside it:');
       console.error(dim('        git clone https://github.com/Zilula/writ && cd writ && npm install'));
-      console.error(dim('        npx @writ/demo local'));
+      console.error(dim('        npx @writhq/demo local'));
       console.error('    • or just test against the live sandbox (no checkout needed):');
-      console.error(dim('        npx @writ/demo\n'));
+      console.error(dim('        npx @writhq/demo\n'));
     }
     return 2;
   }
@@ -430,7 +430,7 @@ function printHelp() {
 ${bold('writ-demo')} — Writ KYA end-to-end demo & acceptance CLI
 
 ${bold('Usage')}
-  npx @writ/demo [command] [options]
+  npx @writhq/demo [command] [options]
 
 ${bold('Commands')}
   live            Run the full flow against the live sandbox (default)
@@ -449,10 +449,10 @@ ${bold('Options')}
   -v, --version       Print the version
 
 ${bold('Examples')}
-  npx @writ/demo                       # against the live sandbox
-  npx @writ/demo --json                # JSON result for CI
-  npx @writ/demo local                 # from a repo checkout
-  npx @writ/demo --passport https://my-passport.example.com
+  npx @writhq/demo                       # against the live sandbox
+  npx @writhq/demo --json                # JSON result for CI
+  npx @writhq/demo local                 # from a repo checkout
+  npx @writhq/demo --passport https://my-passport.example.com
 
 Docs: https://agent-passport-5y8.pages.dev   ·   Home: https://writhq.com
 `);

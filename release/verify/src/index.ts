@@ -1,5 +1,5 @@
 /**
- * @writ/verify — the platform-side middleware for Writ (KYA — Know Your Agent).
+ * @writhq/verify — the platform-side middleware for Writ (KYA — Know Your Agent).
  *
  * Gate any endpoint on a verified agent passport in ~10 lines. Fails CLOSED: a
  * missing header, a denied decision, an over-cap amount, or an unreachable

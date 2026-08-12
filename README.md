@@ -7,7 +7,7 @@
 > identifiers (the `X-Passport` header, `/v1` routes, the internal `@passport/*`
 > workspace packages, Railway service names, product IDs) are unchanged — the
 > rebrand is human-facing only. The published npm packages live under the
-> **`@writ`** scope.
+> **`@writhq`** scope.
 
 Platforms receive API traffic from AI agents that want to do real economic
 actions (refill an account, place an order, subscribe to a fund) and block it as
@@ -29,7 +29,7 @@ agents present signed assertions on every call.
 ## See it work in one command
 
 ```bash
-npx @writ/demo
+npx @writhq/demo
 ```
 
 Runs the full KYA acceptance flow against the **live sandbox** — no signup, no
@@ -58,19 +58,19 @@ for CI.
 
 ## Packages
 
-Published under the `@writ` scope (MIT, Node 20+, ESM):
+Published under the `@writhq` scope (MIT, Node 20+, ESM):
 
 | Package | What it is |
 |---|---|
-| [`@writ/sdk`](release/sdk) | **Agent side.** Ed25519 keypair, mandate-scoped assertion signing, the `X-Passport` header. |
-| [`@writ/verify`](release/verify) | **Platform side.** `requireKYA` middleware for Hono / Express / Next + a Verify API client. Fails closed. |
-| [`@writ/mcp`](release/mcp) | The MCP server — give Claude Code (or any MCP client) a verifiable passport. `npx @writ/mcp`. |
-| [`@writ/demo`](release/demo) | The end-to-end demo & acceptance CLI. `npx @writ/demo`. |
+| [`@writhq/sdk`](release/sdk) | **Agent side.** Ed25519 keypair, mandate-scoped assertion signing, the `X-Passport` header. |
+| [`@writhq/verify`](release/verify) | **Platform side.** `requireKYA` middleware for Hono / Express / Next + a Verify API client. Fails closed. |
+| [`@writhq/mcp`](release/mcp) | The MCP server — give Claude Code (or any MCP client) a verifiable passport. `npx @writhq/mcp`. |
+| [`@writhq/demo`](release/demo) | The end-to-end demo & acceptance CLI. `npx @writhq/demo`. |
 
 ## Integrate a platform in ~10 lines
 
 ```ts
-import { requireKYA } from '@writ/verify';
+import { requireKYA } from '@writhq/verify';
 
 app.post('/api/refill',
   requireKYA({
@@ -88,7 +88,7 @@ link — rejected traffic becomes leads. Adapters ship for **Hono**, **Express**
 ## Give an agent a passport
 
 ```ts
-import { PassportAgent } from '@writ/sdk';
+import { PassportAgent } from '@writhq/sdk';
 
 const agent = await PassportAgent.load({ name: 'treasury-bot', runtime: 'claude-code' });
 console.log(JSON.stringify(agent.publicJwk));  // principal registers this
@@ -112,7 +112,7 @@ npm install
 npm run dev          # passport (:3000) + Northbank Sandbox (:3100)
 npm run demo         # headless end-to-end acceptance test (11/11)
 npm run seed         # provision the interactive CLI/MCP demo
-npx @writ/demo local # spin up both services + run the flow, from a checkout
+npx @writhq/demo local # spin up both services + run the flow, from a checkout
 ```
 
 | Command | What it does |
@@ -123,7 +123,7 @@ npx @writ/demo local # spin up both services + run the flow, from a checkout
 | `npm test` | Vitest — core verify logic (caps, rollover, expiry, revocation, replay, tampering, …). |
 | `npm run build` | Strict `tsc` across packages + `next build`. |
 | `npm run typecheck` | Type-check every workspace. |
-| `node release/build.mjs` | Build the publishable `@writ/*` packages. |
+| `node release/build.mjs` | Build the publishable `@writhq/*` packages. |
 
 ## Architecture
 
@@ -138,7 +138,7 @@ apps/
   passport/   Next.js 15. All /v1 API routes + principal & platform dashboards.
               Drizzle + better-sqlite3. Signs mandates & receipts (CA key).
   northbank/  "Northbank Sandbox" demo brokerage (Hono), gated by @passport/verify.
-release/           Publishable, self-contained @writ/* packages (bundled via tsup).
+release/           Publishable, self-contained @writhq/* packages (bundled via tsup).
 scripts/
   demo.ts     Headless end-to-end acceptance test.  seed.ts  Interactive setup.
 docs/

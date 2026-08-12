@@ -1,10 +1,10 @@
 /**
- * @writ/mcp — the Writ MCP server.
+ * @writhq/mcp — the Writ MCP server.
  *
  * Gives an MCP-capable runtime (Claude Code, and any other MCP client) a
  * verifiable agent passport: it holds the agent's local keypair and exposes
  * tools to check status and present signed `X-Passport` assertions for real
- * economic actions. Run it with `npx @writ/mcp`.
+ * economic actions. Run it with `npx @writhq/mcp`.
  *
  * Configure the target services with env vars:
  *   PASSPORT_URL   (default http://localhost:3000)

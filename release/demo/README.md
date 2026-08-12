@@ -1,9 +1,9 @@
-# @writ/demo
+# @writhq/demo
 
 **Writ — KYA (Know Your Agent). See the whole thing work in one command.**
 
 ```bash
-npx @writ/demo
+npx @writhq/demo
 ```
 
 Runs the full KYA acceptance flow against the **live sandbox** — no signup, no
@@ -27,7 +27,7 @@ What you'll see (SPEC §6):
 ## Usage
 
 ```bash
-npx @writ/demo [command] [options]
+npx @writhq/demo [command] [options]
 ```
 
 | Command | What it does |
@@ -48,10 +48,10 @@ npx @writ/demo [command] [options]
 ## Examples
 
 ```bash
-npx @writ/demo                    # live sandbox
-npx @writ/demo --json             # JSON result for CI
-npx @writ/demo local              # from a cloned repo
-npx @writ/demo --passport https://my-passport.example.com \
+npx @writhq/demo                    # live sandbox
+npx @writhq/demo --json             # JSON result for CI
+npx @writhq/demo local              # from a cloned repo
+npx @writhq/demo --passport https://my-passport.example.com \
                --northbank https://my-broker.example.com
 ```
 

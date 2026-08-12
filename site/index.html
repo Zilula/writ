@@ -262,6 +262,11 @@
         <span class="stag">plt_ → vrf_ · allow / deny · co-signable</span>
       </div>
     </div>
+
+    <figure class="diagram">
+      <img src="assets/diagrams/flow-overview.svg" alt="Sequence diagram of the full interaction: the principal onboards and issues a mandate once; on every call the agent signs an assertion, the platform verifies it with Writ in one round trip, then executes and countersigns on allow — or returns a 403 with a reason on deny." loading="lazy">
+      <figcaption>The whole interaction: setup happens once; every call is one signed assertion and one verify round trip. <a href="docs/protocol.html#flow">Protocol →</a></figcaption>
+    </figure>
   </div>
 </section>
 
@@ -279,9 +284,9 @@
       <div class="code">
         <div class="code-top">
           <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M5 3L2 6.5 5 10M8 3l3 3.5L8 10" stroke="#7c9096" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="fname">server.ts</span><span class="tag">platform · @passport/verify</span>
+          <span class="fname">server.ts</span><span class="tag">platform · @writhq/verify</span>
         </div>
-        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">requireKYA</span> } <span class="tok-kw">from</span> <span class="tok-str">"@passport/verify"</span>;
+        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">requireKYA</span> } <span class="tok-kw">from</span> <span class="tok-str">"@writhq/verify"</span>;
 
 <span class="tok-com">// Accept agent traffic — one round trip, fails closed.</span>
 app.<span class="tok-fn">post</span>(
@@ -542,13 +547,13 @@ app.<span class="tok-fn">post</span>(
     <div class="cta-final">
       <span class="eyebrow" style="justify-content:center">Alpha · live sandbox</span>
       <h2>Give your agents authority they can prove.</h2>
-      <p>The sandbox is live right now: the passport service runs at <a href="https://passport-production-f136.up.railway.app/v1/health">passport&#8209;production&#8209;f136.up.railway.app</a> and the KYA&#8209;gated Northbank brokerage at <a href="https://northbank-production.up.railway.app">northbank&#8209;production.up.railway.app</a>. Send an anonymous refill and get the <code>403 KYA required</code> with an onboarding link — one line, nothing to install:</p>
+      <p>The sandbox is live right now: the passport service runs at <a href="https://passport-production-f136.up.railway.app/v1/health">passport&#8209;production&#8209;f136.up.railway.app</a> and the KYA&#8209;gated Northbank brokerage at <a href="https://northbank-production.up.railway.app">northbank&#8209;production.up.railway.app</a>. One command runs the whole chain against production — allow, replay-block, cap-deny, live revocation, anonymous 403:</p>
       <div class="cmd" style="max-width:100%; flex-wrap:wrap; word-break:break-all; text-align:left">
         <span class="prompt">$</span>
-        <span id="quickcmd">curl -i -X POST https://northbank-production.up.railway.app/api/refill -d '{"amount_minor":50000}'</span>
+        <span id="quickcmd">npx @writhq/demo</span>
         <button class="mini-copy" data-copy data-copytarget="quickcmd">Copy</button>
       </div>
-      <p style="font-family:var(--mono); font-size:12px; color:var(--muted); margin:-14px auto 26px; max-width:56ch">→ HTTP&#160;403 · <span style="color:var(--amber-2)">KYA&#160;required</span> · resolve the whole chain (allow / cap-deny / revoke) on the <a href="launch.html">Launch page</a>.</p>
+      <p style="font-family:var(--mono); font-size:12px; color:var(--muted); margin:-14px auto 26px; max-width:56ch">→ Result: <span style="color:var(--accent)">11 passed of 11</span> · or curl the <span style="color:var(--amber-2)">403</span> with nothing installed on the <a href="launch.html">Launch page</a>.</p>
       <div class="row">
         <a class="btn btn-primary" href="docs/quickstart.html">
           Quickstart

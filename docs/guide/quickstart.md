@@ -36,20 +36,23 @@ curl -s https://northbank-production.up.railway.app/api/account
 
 ## Run the full loop against production
 
-The signed **ALLOW / DENY** path needs the agent SDK to sign Ed25519 assertions, so this step uses the repo. One command runs the entire SPEC §6 storyline headlessly against the deployed services and prints a colored transcript — it's the acceptance test, and it exits non-zero if any expectation fails:
+The signed **ALLOW / DENY** path needs the agent SDK to sign Ed25519 assertions. One command runs the entire SPEC §6 storyline headlessly against the deployed services and prints a colored transcript — it's the acceptance test, and it exits non-zero if any expectation fails:
 
 ```bash
-git clone https://github.com/Zilula/writ      # see note — public repo pending
-cd writ
-npm install
-
-PASSPORT_URL=https://passport-production-f136.up.railway.app \
-NORTHBANK_URL=https://northbank-production.up.railway.app \
-npm run demo             # onboard → mandate → allow → replay-block → cap-deny → revoke → 403
+npx @writhq/demo         # onboard → mandate → allow → replay-block → cap-deny → revoke → 403
 # → Result: 11 passed of 11
 ```
 
-> **Public repo pending.** The source isn't yet published to a public host, so `git clone` above is a placeholder until the operator ships it. Everything under *Poke the live sandbox* works today with nothing installed.
+Or from source:
+
+```bash
+git clone https://github.com/Zilula/writ
+cd writ
+npm install
+npm run demo             # same storyline; PASSPORT_URL / NORTHBANK_URL override the targets
+```
+
+> **No repo needed** for the anonymous 403 and the read-only endpoints — everything under *Poke the live sandbox* works with nothing installed. The signed path needs the SDK because assertions are Ed25519-signed locally.
 
 ## Drive it by hand, locally
 

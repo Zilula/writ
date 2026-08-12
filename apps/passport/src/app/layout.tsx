@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Onbehalf — KYA',
+  title: 'Writ — KYA',
   description: 'Know Your Agent. Let verified agents transact.',
 };
 
@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header className="topbar">
           <a className="brand" href="/">
-            <span className="mark">◇</span> Onbehalf
+            <span className="mark">◇</span> Writ
             <span className="tag">KYA</span>
           </a>
           <nav>

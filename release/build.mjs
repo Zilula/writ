@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build all publishable @writ/* packages from the monorepo.
+ * Build all publishable @writhq/* packages from the monorepo.
  *
  *   node release/build.mjs
  *
@@ -24,12 +24,12 @@ const packages = ['sdk', 'verify', 'mcp', 'demo'];
 let failed = false;
 for (const pkg of packages) {
   const dir = join(here, pkg);
-  process.stdout.write(`\n=== building @writ/${pkg} (js) ===\n`);
+  process.stdout.write(`\n=== building @writhq/${pkg} (js) ===\n`);
   copyFileSync(license, join(dir, 'LICENSE'));
   const res = spawnSync(tsup, [], { cwd: dir, stdio: 'inherit' });
   if (res.status !== 0) {
     failed = true;
-    process.stderr.write(`\n!! @writ/${pkg} js build failed\n`);
+    process.stderr.write(`\n!! @writhq/${pkg} js build failed\n`);
   }
 }
 

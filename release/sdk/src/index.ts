@@ -1,5 +1,5 @@
 /**
- * @writ/sdk — the agent-side SDK for Writ (KYA — Know Your Agent).
+ * @writhq/sdk — the agent-side SDK for Writ (KYA — Know Your Agent).
  *
  * Give your agents authority they can prove. This package holds an agent's
  * Ed25519 keypair, signs mandate-scoped assertions, and attaches them as the

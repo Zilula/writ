@@ -1,6 +1,6 @@
 # Protocol spec
 
-A faithful rendering of Onbehalf v0.1 — the chain model, mandate schema, assertion format, verification flow, replay rules, and selective disclosure. The source of record is [SPEC.md](../SPEC.md).
+A faithful rendering of Writ v0.1 — the chain model, mandate schema, assertion format, verification flow, replay rules, and selective disclosure. The source of record is [SPEC.md](../SPEC.md).
 
 ## The chain of agency
 
@@ -63,6 +63,34 @@ On every call the agent sends header `X-Passport: <JWS>`, where the JWS is signe
 
 ## Verification flow
 
+```mermaid
+sequenceDiagram
+    autonumber
+    participant P as Principal (prn_)
+    participant A as Agent (agt_)
+    participant N as Platform (plt_)
+    participant W as Writ passport
+
+    note over P,W: Setup — once
+    P->>W: Onboard + KYC → prn_
+    A->>P: Public key (private key never leaves the runtime)
+    P->>W: Register agent key → agt_
+    P->>W: Issue mandate — scope · caps · expiry → mnd_
+
+    note over A,W: Every call
+    A->>A: Sign {mandate, action, amount, platform, nonce, ts}
+    A->>N: API call + X-Passport: <JWS>
+    N->>W: POST /v1/verify — assertion + platform context
+    W->>W: sig → replay → mandate → scope → caps → KYC → sanctions
+    W-->>N: decision + resolved chain + signed receipt (vrf_)
+    alt allow
+        N-->>A: 200 — action executed
+        N->>W: Countersign vrf_ — record signed by both sides
+    else deny
+        N-->>A: 403 + reason (per_tx_cap · mandate_revoked · replay · …)
+    end
+```
+
 1. **Agent → Platform.** A normal API call plus the `X-Passport` header.
 2. **Platform → Passport.** `POST /v1/verify` with the raw assertion and platform context. One round trip.
 3. **Passport checks,** in order: agent signature → mandate active / not expired / not revoked (a live check — revocation is instant) → scope covers action + amount + platform → cumulative period counters (we maintain them) → principal KYC status → sanctions screen (stub interface in MVP).
@@ -107,8 +135,8 @@ After executing the action the platform may `POST /v1/verifications/{id}/counter
 
 ### SDKs
 
-- **Platform middleware** (`@passport/verify`) — Express / Hono / Next middleware, `requireKYA({ action })`, ~10 lines, fails closed.
-- **Agent SDK** (`@passport/agent`) — holds the keypair, signs assertions, attaches headers. Plus an **MCP server** exposing `passport_present` / `passport_status` so Claude Code and any MCP-capable runtime can transact with a passport today.
+- **Platform middleware** (`@writhq/verify`) — Express / Hono / Next middleware, `requireKYA({ action })`, ~10 lines, fails closed.
+- **Agent SDK** (`@writhq/sdk`) — holds the keypair, signs assertions, attaches headers. Plus an **MCP server** (`@writhq/mcp`) exposing `passport_present` / `passport_status` so Claude Code and any MCP-capable runtime can transact with a passport today.
 
 ## MVP scope fence
 

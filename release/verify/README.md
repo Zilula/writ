@@ -1,4 +1,4 @@
-# @writ/verify
+# @writhq/verify
 
 **Writ — KYA (Know Your Agent). Gate any endpoint on a verified agent passport.**
 
@@ -9,12 +9,12 @@ an unreachable passport all block. Blocked callers get a `403` "KYA required"
 block body with an onboarding link — rejected traffic becomes leads.
 
 Adapters ship for **Hono**, **Express**, and **Next.js** (App Router). The
-agent side is [`@writ/sdk`](https://www.npmjs.com/package/@writ/sdk).
+agent side is [`@writhq/sdk`](https://www.npmjs.com/package/@writhq/sdk).
 
 ## Install
 
 ```bash
-npm install @writ/verify
+npm install @writhq/verify
 ```
 
 Requires Node 20+. ESM only. Zero runtime dependencies.
@@ -31,7 +31,7 @@ Both are read from the environment (or pass them per-call):
 
 ```ts
 import { Hono } from 'hono';
-import { requireKYA } from '@writ/verify';
+import { requireKYA } from '@writhq/verify';
 
 const app = new Hono();
 
@@ -52,7 +52,7 @@ app.post(
 
 ```ts
 import express from 'express';
-import { requireKYAExpress } from '@writ/verify';
+import { requireKYAExpress } from '@writhq/verify';
 
 const app = express();
 app.use(express.json());
@@ -69,7 +69,7 @@ app.post(
 ## Next.js (App Router)
 
 ```ts
-import { guardKYA } from '@writ/verify';
+import { guardKYA } from '@writhq/verify';
 
 export async function POST(req: Request) {
   const gate = await guardKYA(req, {
@@ -106,7 +106,7 @@ Set `onboardingUrl` in the options to control where leads land.
 - `blockBody`, `PASSPORT_HEADER` (`"x-passport"`).
 
 ```ts
-import { KYAClient } from '@writ/verify';
+import { KYAClient } from '@writhq/verify';
 
 const client = new KYAClient({ passportUrl: process.env.PASSPORT_URL, apiKey: process.env.PLATFORM_API_KEY });
 const outcome = await client.verify({ assertion, action: 'account.refill', amount: 50_000 });

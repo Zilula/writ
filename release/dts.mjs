@@ -1,12 +1,12 @@
 /**
- * Generate self-contained .d.ts for the @writ library packages (sdk, verify).
+ * Generate self-contained .d.ts for the @writhq library packages (sdk, verify).
  *
  * tsup's dts bundler (rollup-plugin-dts) mangles cross-package barrel re-exports
  * that use `.js` extensions and point at raw `.ts` `types` entries, leaving
  * dangling imports. So we take the robust route: vendor the reachable
  * @passport/* source into a temp tree, rewrite the cross-package specifiers to
  * relative paths, and let `tsc` emit a normal (multi-file) declaration graph
- * that resolves entirely within the package's own dist/. No @writ/* or
+ * that resolves entirely within the package's own dist/. No @writhq/* or
  * @passport/* references leak into the published types.
  */
 import { spawnSync } from 'node:child_process';
@@ -53,13 +53,13 @@ function emit(pkg, setup) {
       ],
       { cwd: pkgDir, stdio: 'inherit' },
     );
-    if (res.status !== 0) throw new Error(`tsc declaration build failed for @writ/${pkg}`);
+    if (res.status !== 0) throw new Error(`tsc declaration build failed for @writhq/${pkg}`);
   } finally {
     rmSync(src, { recursive: true, force: true });
   }
 }
 
-// --- @writ/sdk : core + agent(index,keystore) -----------------------------
+// --- @writhq/sdk : core + agent(index,keystore) -----------------------------
 emit('sdk', (src, pkgDir) => {
   vendorCore(src);
   mkdirSync(join(src, 'agent'), { recursive: true });
@@ -73,7 +73,7 @@ emit('sdk', (src, pkgDir) => {
   writeFileSync(join(src, 'index.ts'), entry);
 });
 
-// --- @writ/verify : core + verify(index,client) ---------------------------
+// --- @writhq/verify : core + verify(index,client) ---------------------------
 emit('verify', (src, pkgDir) => {
   vendorCore(src);
   mkdirSync(join(src, 'verify'), { recursive: true });

@@ -1,0 +1,14 @@
+flowchart LR
+    ACT["Action<br/><small>account.refill · $500</small>"]
+    AGT["Agent<br/><small>agt_ · Ed25519 keypair<br/>runtime metadata</small>"]
+    MND["Mandate<br/><small>mnd_ · scope · caps<br/>expiry · revocable</small>"]
+    PRN["Principal<br/><small>prn_ · KYC'd human<br/>or entity</small>"]
+    LIA["Liability<br/><small>an accountable party</small>"]
+
+    ACT -->|signed by| AGT
+    AGT -->|scoped by| MND
+    MND -->|issued by| PRN
+    PRN -->|bears| LIA
+
+    style ACT stroke:#e6a63c
+    style LIA stroke:#59e3b3

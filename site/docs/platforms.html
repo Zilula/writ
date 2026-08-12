@@ -17,6 +17,7 @@
     </a>
     <nav class="nav-links" id="navlinks">
       <a href="quickstart.html">Quickstart</a>
+      <a href="first-api.html">Playbook</a>
       <a href="platforms.html">Platforms</a>
       <a href="agents.html">Agents</a>
       <a href="protocol.html">Protocol</a>
@@ -40,6 +41,7 @@
       <ul>
         <li><a href="index.html">Overview</a></li>
         <li><a href="quickstart.html">Quickstart</a></li>
+        <li><a href="first-api.html">Playbook: first API</a></li>
         <li><a href="platforms.html" class="active">For platforms</a></li>
         <li><a href="agents.html">For agents</a></li>
         <li><a href="protocol.html">Protocol spec</a></li>
@@ -71,24 +73,31 @@
       <p>Create a platform (<code>plt_…</code>) in the platform dashboard and mint an API key. The key authenticates your server-to-server calls to <code>/v1/verify</code>. Then install the middleware:</p>
       <div class="code">
         <div class="code-top"><span class="fname">terminal</span></div>
-        <pre><code>npm i @passport/verify</code></pre>
+        <pre><code>npm i @writhq/verify</code></pre>
         <button class="copy-btn" data-copy>Copy</button>
       </div>
-      <p>The package ships adapters for <strong>Express</strong>, <strong>Hono</strong>, and <strong>Next.js</strong> route handlers. Set <code>PASSPORT_API_KEY</code> (and, for local dev, <code>PASSPORT_BASE_URL=http://localhost:4000</code>) in your environment.</p>
+      <p>The package ships <code>requireKYA</code> (Hono), <code>requireKYAExpress</code> (Express), and the framework-agnostic <code>evaluateRequest</code> + <code>KYAClient</code> for everything else. Set <code>PLATFORM_API_KEY</code> and <code>PASSPORT_URL</code> (defaults to <code>http://localhost:3000</code> for local dev) in your environment, or pass <code>apiKey</code> / <code>passportUrl</code> explicitly.</p>
 
       <h2 id="middleware">The <code>requireKYA</code> middleware <a class="h-anchor" href="#middleware">#</a></h2>
       <p>Guard a route by naming the action it performs. The middleware reads the <code>X-Passport</code> header, calls verify, and either attaches the resolved chain to the request or short-circuits with a deny / 403. Roughly ten lines to integrate:</p>
       <div class="code">
-        <div class="code-top"><span class="fname">server.ts · Hono</span><span class="tag">@passport/verify</span></div>
-        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">requireKYA</span> } <span class="tok-kw">from</span> <span class="tok-str">"@passport/verify"</span>;
+        <div class="code-top"><span class="fname">server.ts · Hono</span><span class="tag">@writhq/verify</span></div>
+        <pre><code><span class="tok-kw">import</span> { <span class="tok-fn">requireKYA</span> } <span class="tok-kw">from</span> <span class="tok-str">"@writhq/verify"</span>;
 
 <span class="tok-com">// Accept agent traffic — one round trip, fails closed.</span>
 app.<span class="tok-fn">post</span>(
-  <span class="tok-str">"/v1/account/refill"</span>,
-  <span class="tok-fn">requireKYA</span>({ <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span> }),
+  <span class="tok-str">"/api/refill"</span>,
+  <span class="tok-fn">requireKYA</span>({
+    <span class="tok-prop">action</span>: <span class="tok-str">"account.refill"</span>,
+    <span class="tok-com">// bind the REAL amount (minor units) into the verify call</span>
+    <span class="tok-prop">amount</span>: <span class="tok-kw">async</span> (c) => {
+      <span class="tok-kw">const</span> body = <span class="tok-kw">await</span> c.req.<span class="tok-fn">json</span>().<span class="tok-fn">catch</span>(() => ({}));
+      <span class="tok-kw">return</span> <span class="tok-fn">Number</span>(body.amount_minor ?? <span class="tok-num">0</span>);
+    },
+  }),
   <span class="tok-kw">async</span> (c) => {
     <span class="tok-kw">const</span> { chain, verification_id } = c.<span class="tok-fn">get</span>(<span class="tok-str">"kya"</span>);
-    <span class="tok-kw">await</span> accounts.<span class="tok-fn">refill</span>(c.req.<span class="tok-fn">valid</span>(<span class="tok-str">"json"</span>));
+    <span class="tok-kw">await</span> accounts.<span class="tok-fn">refill</span>(<span class="tok-kw">await</span> c.req.<span class="tok-fn">json</span>());
     <span class="tok-kw">return</span> c.<span class="tok-fn">json</span>({ <span class="tok-prop">ok</span>: <span class="tok-num">true</span>, <span class="tok-prop">principal</span>: chain.principal });
   }
 );</code></pre>
@@ -96,7 +105,7 @@ app.<span class="tok-fn">post</span>(
       </div>
       <div class="note">
         <span class="nk">Amount binding</span>
-        <p>By default the middleware reads the transaction amount from the request body (<code>amount</code>, minor units) and binds it into the verify call, so the passport enforces per-tx and period caps against the <em>real</em> amount. Override with the <code>amount</code> resolver option below.</p>
+        <p>The <code>amount</code> resolver is required and returns <strong>minor units</strong>. The middleware binds it into the verify call, so the passport enforces per-tx and period caps against the <em>real</em> amount — never a client-declared one.</p>
       </div>
 
       <h2 id="options">Options <a class="h-anchor" href="#options">#</a></h2>
@@ -105,27 +114,33 @@ app.<span class="tok-fn">post</span>(
           <thead><tr><th>Option</th><th>Type</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td>action</td><td><span class="type">string</span></td><td>Required. The scope action this route performs, e.g. <code>account.refill</code>.</td></tr>
-            <tr><td>amount</td><td><span class="type">(req) =&gt; number</span></td><td>Resolver for the amount in minor units. Defaults to <code>body.amount</code>.</td></tr>
-            <tr><td>currency</td><td><span class="type">string</span></td><td>Expected currency. Defaults to <code>body.currency</code> or <code>"USD"</code>.</td></tr>
-            <tr><td>onDeny</td><td><span class="type">(res, decision)</span></td><td>Customize the deny response. Default returns <code>403</code> with the reason and onboarding link.</td></tr>
-            <tr><td>failOpen</td><td><span class="type">boolean</span></td><td>Default <code>false</code>. The middleware fails <strong>closed</strong>; a passport outage denies rather than admits.</td></tr>
+            <tr><td>amount</td><td><span class="type">(ctx) =&gt; number</span></td><td>Required. Resolver for the transaction amount in <strong>minor units</strong>.</td></tr>
+            <tr><td>currency</td><td><span class="type">string</span></td><td>Expected currency. Defaults to <code>"USD"</code>.</td></tr>
+            <tr><td>onboardingUrl</td><td><span class="type">string</span></td><td>Where blocked/anonymous traffic is sent to get a passport. Defaults to <code>{passportUrl}/onboarding</code>.</td></tr>
+            <tr><td>passportUrl</td><td><span class="type">string</span></td><td>Base URL of the passport service. Defaults to env <code>PASSPORT_URL</code>, else <code>http://localhost:3000</code>.</td></tr>
+            <tr><td>apiKey</td><td><span class="type">string</span></td><td>Your platform API key for <code>/v1/verify</code>. Defaults to env <code>PLATFORM_API_KEY</code>.</td></tr>
           </tbody>
         </table>
       </div>
+      <p>There is no <code>failOpen</code>. The middleware always fails <strong>closed</strong> — a missing header, a deny, or an unreachable passport all block the request. To customize the deny response, wrap the framework-agnostic <code>evaluateRequest</code> instead of the adapter.</p>
 
       <h2 id="block">The 403 "KYA required" block page <a class="h-anchor" href="#block">#</a></h2>
       <p>When a request arrives with no <code>X-Passport</code> header — an anonymous agent — the middleware never runs your handler. It returns a structured 403 with an onboarding link, so rejected traffic becomes a lead instead of a dead end.</p>
       <div class="code">
         <div class="code-top"><span class="fname">response</span><span class="tag amber">HTTP 403</span></div>
         <pre><code>{
-  <span class="tok-prop">"error"</span>: <span class="tok-str">"kya_required"</span>,
+  <span class="tok-prop">"error"</span>: <span class="tok-str">"KYA required"</span>,
   <span class="tok-prop">"message"</span>: <span class="tok-str">"This action requires a verified agent passport."</span>,
-  <span class="tok-prop">"action"</span>: <span class="tok-str">"account.refill"</span>,
-  <span class="tok-prop">"onboarding_url"</span>: <span class="tok-str">"https://northbank.sandbox/kya/start"</span>
+  <span class="tok-prop">"reason"</span>: <span class="tok-str">"missing_passport"</span>,
+  <span class="tok-prop">"onboarding_url"</span>: <span class="tok-str">"https://passport-production-f136.up.railway.app/onboarding"</span>
 }</code></pre>
         <button class="copy-btn" data-copy>Copy</button>
       </div>
-      <p>Point <code>onboarding_url</code> at your co-branded onboarding flow. The funnel: <code>anonymous agent → 403 → onboard → mandate → verified buyer</code>.</p>
+      <p>Point <code>onboarding_url</code> at your co-branded onboarding flow. The funnel:</p>
+      <figure class="diagram">
+        <img src="../assets/diagrams/onboarding-funnel.svg" alt="Funnel: an anonymous agent with no X-Passport header gets a structured 403 with an onboarding URL; the principal onboards through KYC, a mandate is issued, and the agent returns as a verified buyer with co-signed receipts." loading="lazy">
+        <figcaption>Rejected traffic becomes leads: <code>anonymous → 403 → onboard → mandate → verified buyer</code>.</figcaption>
+      </figure>
 
       <h2 id="verify">Verify API <a class="h-anchor" href="#verify">#</a></h2>
       <p>The middleware calls this for you, but here is the raw contract for custom integrations. One round trip.</p>
@@ -175,6 +190,10 @@ app.<span class="tok-fn">post</span>(
         <li><strong>KYC status</strong> — the principal's KYC has not lapsed.</li>
         <li><strong>Sanctions</strong> — screen passes (stub interface in the alpha).</li>
       </ol>
+      <figure class="diagram">
+        <img src="../assets/diagrams/verify-pipeline.svg" alt="Flowchart of the verify pipeline: seven ordered checks — agent signature, freshness, mandate liveness, scope, caps, KYC, sanctions — each failing straight to its deny reason; passing all seven returns allow with the resolved chain and a signed receipt." loading="lazy">
+        <figcaption>First failure decides — every deny carries the reason for the earliest failed check.</figcaption>
+      </figure>
 
       <h2 id="reasons">Decision reasons <a class="h-anchor" href="#reasons">#</a></h2>
       <div class="reasons">

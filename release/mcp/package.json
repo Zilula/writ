@@ -1,5 +1,5 @@
 {
-  "name": "@writ/mcp",
+  "name": "@writhq/mcp",
   "version": "0.1.0",
   "description": "Writ MCP server — give an MCP-capable runtime (Claude Code, etc.) a verifiable agent passport. Tools to check status and present signed X-Passport assertions for real economic actions.",
   "license": "MIT",

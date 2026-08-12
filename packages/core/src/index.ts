@@ -1,4 +1,4 @@
-// @passport/core — pure, framework-free domain logic for Onbehalf.
+// @passport/core — pure, framework-free domain logic for Writ.
 
 export * from './ids.js';
 export * from './money.js';
